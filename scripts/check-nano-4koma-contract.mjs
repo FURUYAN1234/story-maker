@@ -15,7 +15,6 @@ const nanoRoot = defaultNanoRoot;
 
 const nanoPromptFile = path.join(nanoRoot, 'src', 'lib', 'prompts.js');
 // Updated after reviewing the current adjacent Nano Banana Pro STEP2 contract.
-const expectedNanoStep2Hash = '7488550e38d8009de1156f9232fad02df1261ddd1b3fca35acadd356420524b1';
 const baseline = JSON.parse(fs.readFileSync(new URL('./nano-contract-baseline.json', import.meta.url), 'utf8'));
 const legacy = process.argv.includes('--legacy-8.2.4');
 const layoutSource = 'src/lib/manga-page-composition.js';
@@ -60,17 +59,19 @@ if (process.exitCode) process.exit(process.exitCode);
 // acting, payoff staging and wardrobe, beyond the old output-block-only hash.
 // Load pure contract modules without the peer application's dev-server plugins,
 // ports, proxies or filesystem watcher. No API/generation is performed.
-const server = await createServer({ root: nanoRoot, configFile: false, envFile: false, appType: 'custom', logLevel: 'silent', server: { middlewareMode: true, watch: null } });
+const server = await createServer({ root: nanoRoot, configFile: false, envFile: false, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, watch: null } });
 try {
   // Nano now assembles both panel modes dynamically. Inspect the emitted ordinary
   // four-panel contract rather than relying on a literal source-template heading.
   const { getScenarioPrompt } = await server.ssrLoadModule('/src/lib/prompts.js');
   const nanoContract = extractNanoStep2Contract(getScenarioPrompt({ inputMode: 'manual', manualTopic: '契約確認', targetDate: '2026-10-15', punchlineType: 'Auto', comedyTone: 'standard', customLocation: '', customOutfit: '', newsContext: '', ragReactions: '' }));
   if (!nanoContract) fail('Nano Banana Pro STEP2 contract block was not found. Review Story Maker 4koma_scenario before deploy.');
-  else if (hash(nanoContract) !== expectedNanoStep2Hash) fail('Nano Banana Pro STEP2 contract changed. Review Story Maker 4koma_scenario before deploy.');
+  else if (hash(nanoContract) !== contractBaseline.step2ContractSha256) fail('Nano Banana Pro STEP2 contract changed. Review Story Maker 4koma_scenario before deploy.');
   for (const rule of NANO_SCENARIO_RULES) {
     const current = await server.ssrLoadModule('/src/lib/'+rule.file);
-    if (current[rule.name] !== rule.text) fail(rule.name+' changed. Review the shared Story Maker scenario contract.');
+    const legacyHash = legacy && contractBaseline.ruleSha256?.[rule.name];
+    const matches = legacyHash ? hash(current[rule.name]) === legacyHash : current[rule.name] === rule.text;
+    if (!matches) fail(rule.name+' changed. Review the shared Story Maker scenario contract.');
   }
   const current = await server.ssrLoadModule('/src/lib/constants.js');
   const styles = Object.entries(current.STYLE_DRAWING_CONTRACTS).filter(([, value]) => value.automatic).map(([tag]) => ({ tag, recipe: current.COMPACT_EMOTION_STYLES[tag] || current.EMOTION_STYLES[tag].prompt }));
