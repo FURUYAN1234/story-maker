@@ -13,6 +13,33 @@ import { hasEditorialModeFormat, evaluateBrushupCandidate } from '../src/editori
 
 import { scenarioFixture } from '../scripts/fixtures/nanoScenarioFixture.mjs';
 
+test('generated Story output carries drawn edges and both foregrounds into manga and through editorial review',()=>{
+  const base=scenarioFixture();
+  const frames=Array.from({length:4},(_,i)=>({x:0,y:i/4,w:1,h:.25}));
+  frames[0].borders={left:'curved',bottom:'open'};
+  const foregrounds=[
+    {panel:1,character:'係員',over:[2],placement:'一コマ目の右肩から次の場面の白い余白へ袖を出す。'},
+    {panel:3,character:'来訪者',over:[4],placement:'三コマ目で伸びた腕を最後のコマの余白へ重ねる。'},
+  ];
+  const layout={layout:'free',frames,reason:'受け渡しの手の前後と時間の流れを二つの場面で描く。',heroPanels:[1,3],foregrounds,breakouts:[],bleed:[]};
+  const withLayout=value=>base.replace(/^PageComposition:.+$/m,'PageComposition: '+JSON.stringify(value));
+  const original=withLayout(layout);
+  assert.equal(finalizeNanoScenarioOutput('4koma_scenario',original),original);
+  const amended=cleanOutputForPublicMode(original,'4koma_scenario');
+  assert.deepEqual(JSON.parse(amended.match(/^PageComposition: (.+)$/m)[1]),layout);
+  const review=candidateText=>evaluateBrushupCandidate({currentText:original,candidateText,mode:'4koma_scenario',currentReview:{valid:true,score:80},candidateReview:{valid:true,score:90}});
+  const reordered=structuredClone(layout);
+  reordered.frames[0].borders={bottom:'open',left:'curved'};
+  assert.ok(!review(withLayout(reordered)).issues.includes('page_composition_changed'));
+  const lost=structuredClone(layout);
+  delete lost.frames[0].borders;
+  assert.ok(review(withLayout(lost)).issues.includes('page_composition_changed'));
+  assert.ok(review(withLayout({...layout,foregrounds:[...foregrounds].reverse()})).issues.includes('page_composition_changed'));
+  const generated=withLayout({...layout,foregrounds:[],breakouts:[{panel:1,part:'係員の肘',into:[2]}]});
+  assert.match(finalizeNanoScenarioOutput('4koma_scenario',generated),/"into":2/);
+  assert.throws(()=>finalizeNanoScenarioOutput('4koma_scenario',generated.replace('"into":[2]','"into":[2,3]')),/into/);
+});
+
 test('free-layout manga scenarios retain all four to eight panels and PageComposition through cleanup', () => {
   for (const count of [4, 5, 6, 7, 8]) {
     const source = scenarioFixture({ count });

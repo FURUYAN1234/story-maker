@@ -14,7 +14,7 @@ import { buildFinalOutputFormatCheck } from './outputModeContracts.js';
 import { cleanOutputForPublicMode } from './outputCleanup.js';
 import { buildStoryStructureGuidance } from './storyStructure.js';
 import { getNanoScenarioIssue, getNanoScenarioPanelCount } from './nanoScenarioContract.js';
-import { SCENARIO_PAGE_COMPOSITION } from './vendor/nanoMangaPageComposition.js';
+import { assertGeneratedPageComposition, SCENARIO_PAGE_COMPOSITION } from './vendor/nanoMangaPageComposition.js';
 
 const EDITORIAL_BRUSHUP_TARGET_SCORE = 100;
 
@@ -69,6 +69,7 @@ export function formatEditorialProgress({ phase = '', attempt = 0, maxAttempts =
       duplicate_paragraph: '段落重複',
       below_min_chars: '本文が字数下限未満',
       panel_count_changed: '確定済みコマ数の変更',
+      page_composition_changed: '確定済みのコマ割り・前景の変更',
     };
     const currentScore = Number.isFinite(decision.currentScore) ? decision.currentScore : '―';
     const candidateScore = Number.isFinite(decision.candidateScore) ? decision.candidateScore : '―';
@@ -96,7 +97,7 @@ export function buildEditorialFormatRepairPrompt({ text = '', mode = '', modeLab
     issue ? `【実検査で検出した不適合】${issue}` : '',
     isManga ? SCENARIO_PAGE_COMPOSITION : '',
     count >= 4 && count <= 8 ? `原稿の${count}コマを維持し、コマを追加・削除・統合しないでください。台詞・話者・順序・各コマの出来事を保持し、不正な配置や必須欄だけを修正してください。` : '',
-    isManga ? 'PageCompositionは全矩形の各組で重なりを計算し、右から左・上から下の順序を確認してください。前景人物の重なりはforegroundsに書き、物語のコマ矩形は重ねません。bleedはx=0、y=0、x+w=1、y+h=1に一致する外周の辺だけです。外周に接しない辺はbleedから外してください。' : '',
+    isManga ? '原稿で成立しているPageCompositionを保持してください。配置に不備がある場合は、主コマの実際の輪郭と読順を確認し、斜めの共有辺、insetOfによる親子の重なり、前景の順序を生かしてください。bleedは描画領域の外周と辺全体が一致する場合に指定します。' : '',
     length.min ? (length.ok
       ? `本文は現在${length.charCount}字で最低${length.min}字を満たしています。字数を増やすための加筆は不要です。`
       : `本文は現在${length.charCount}字、公開下限は${length.min}字です（タイトル・フッター・空白・改行は除外）。清書後にも下限を満たすよう、既存場面の応答や動作で${Math.ceil(length.min * 1.2)}字以上を目安に補ってください。`) : '',
@@ -106,16 +107,34 @@ export function buildEditorialFormatRepairPrompt({ text = '', mode = '', modeLab
   ].join('\n');
 }
 
+function keepValidPageComposition(original, repaired, count) {
+  const source = String(original).replace(/<thought>[\s\S]*?<\/thought>/gi, '');
+  try {
+    assertGeneratedPageComposition(source, count);
+  } catch (error) {
+    if (error.code === 'PAGE_COMPOSITION_CONTRACT') return repaired;
+    throw error;
+  }
+  const layoutLine = /^[^\S\r\n]*PageComposition[^\S\r\n]*[:：][^\r\n]*/gm;
+  const authored = source.match(layoutLine)?.[0];
+  if (!authored) return repaired;
+  const matches = repaired.match(layoutLine) || [];
+  if (matches.length === 1) return repaired.replace(layoutLine, () => authored);
+  if (matches.length === 0) return repaired.replace(/^(Scenario:[\t ]*)(?=\r?$)/m, label => `${label}\n${authored}`);
+  return repaired; // The normal format check reports duplicate lines.
+}
+
 export async function prepareEditorialManuscript({ text, mode, modeLabel, callAi, onRepair } = {}) {
   if (hasEditorialModeFormat(text, mode) && validateEditorialMinimumLength(text, mode).ok) return text;
   onRepair?.();
   const repair = await callAi(buildEditorialFormatRepairPrompt({ text, mode, modeLabel }), {
     stage: 'brushup', mode, charLength: String(text || '').length, attempt: 0,
   });
-  const repairedText = cleanOutputForPublicMode(String(repair?.text || repair || '').trim(), mode);
+  let repairedText = cleanOutputForPublicMode(String(repair?.text || repair || '').trim(), mode);
   const count = mode === '4koma_scenario' ? getNanoScenarioPanelCount(text) : 0;
   const repairedCount = mode === '4koma_scenario' ? getNanoScenarioPanelCount(repairedText) : 0;
   const changedCount = count >= 4 && count <= 8 && count !== repairedCount;
+  if (count >= 4 && count <= 8 && !changedCount) repairedText = keepValidPageComposition(text, repairedText, count);
   const length = validateEditorialMinimumLength(repairedText, mode);
   if (changedCount || !hasEditorialModeFormat(repairedText, mode) || !length.ok) {
     const issue = changedCount ? `${count}コマから${repairedCount}コマへ変更されています`

@@ -1,5 +1,7 @@
 # Manga compatibility / 漫画アプリ互換性
 
+Manga scripts for Super FURU AI 4-koma System v8.2.7 can assign a curved or open border to a panel edge and order foreground figures from distinct panels. The brush-up compares the revised layout with the saved reading order before accepting it. Transfer the page script to STEP2 and the character material to STEP1. / 漫画アプリv8.2.7向けの台本では枠の辺に曲線・開放を指定し、別のコマから出る前景の重なり順を決められます。改稿後は保存済みのコマ順と配置を照合します。台本はSTEP2へ、人物資料はSTEP1へ渡してください。
+
 `4koma_scenario` keeps its saved mode ID, but generates **4–8 panels** for the manga app's default free-layout mode. The separate `4koma` story mode remains four panels. / 保存済みモードID `4koma_scenario` を維持し、漫画アプリの既定の自由配置に合わせて**4〜8コマ**を生成します。別の `4koma` モードは4コマのままです。
 
 - Choose the count from the story and record `PanelCountReason`; preserve an accepted count during revision. / 内容から必要なコマ数を選んで `PanelCountReason` に理由を書き、改稿時も採用済みコマ数を保持します。

@@ -8,6 +8,7 @@ import {
 } from './modeContracts.js';
 import { STORY_MAKER_FOOTER } from './version.js';
 import { isNanoScenarioComplete } from './nanoScenarioContract.js';
+import { normalizeGeneratedPageComposition } from './vendor/nanoMangaPageComposition.js';
 
 const MODE_MAX_CHARS = Object.fromEntries(
   Object.entries(MODE_LENGTH_TARGETS)
@@ -843,7 +844,8 @@ function clean4komaScenario(text) {
   let next = stripPublicArtifacts(text);
   const firstTopic = next.search(/^Topic:/m);
   if (firstTopic > 0) next = next.slice(firstTopic);
-  const chunks = next.split(/(?=^Topic:)/m).map(chunk => chunk.trim()).filter(Boolean);
+  const chunks = next.split(/(?=^Topic:)/m).map(chunk => normalizeGeneratedPageComposition(chunk.trim())).filter(Boolean);
+  if (chunks.length === 1) next = chunks[0];
   if (chunks.length > 1) {
     next = chunks.find(scenarioChunkIsComplete)
       || chunks.slice().reverse().find(chunk => /\[4コマ目/m.test(chunk))

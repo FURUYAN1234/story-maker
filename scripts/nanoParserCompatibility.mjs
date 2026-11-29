@@ -108,6 +108,8 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
   const structuredCases = [
     ['diagonal shared edge', angled, 2, 'SLANTED FRAME P1'],
     ['inset directly after its parent', inset, 3, 'INSET P2 within P1'],
+    ['open inset edge', [inset[0], {...inset[1],borders:{bottom:'open'}}, ...inset.slice(2)], 3, 'OPEN BORDER P2: bottom'],
+    ['curved edge on a diagonal panel', [{...angled[0],borders:{left:'curved'}}, ...angled.slice(1)], 2, 'CURVED BORDER P1: left'],
   ];
   const withFrames = (frames, into) => editable.replace(/^PageComposition:.*$/m, 'PageComposition: ' + JSON.stringify({
     ...freeComposition, frames, foregrounds: [], breakouts: [{ panel: 1, part: '係員の肩と腕', into }],

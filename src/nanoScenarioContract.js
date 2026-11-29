@@ -1,4 +1,4 @@
-import { assertGeneratedPageComposition, SCENARIO_PAGE_COMPOSITION } from './vendor/nanoMangaPageComposition.js';
+import { assertGeneratedPageComposition, normalizeGeneratedPageComposition, SCENARIO_PAGE_COMPOSITION } from './vendor/nanoMangaPageComposition.js';
 
 // Reviewed snapshots of the adjacent Nano STEP2 rules. Portable at runtime;
 // scripts/check-nano-4koma-contract.mjs detects changes to these source exports.
@@ -215,5 +215,5 @@ export function isNanoScenarioComplete(text) {
 
 // The stable boundary is the assembled script, after all continuation chunks.
 export function finalizeNanoScenarioOutput(mode, text) {
-  return mode === '4koma_scenario' ? assertNanoScenarioOutput(text) : text;
+  return mode === '4koma_scenario' ? assertNanoScenarioOutput(normalizeGeneratedPageComposition(text)) : text;
 }

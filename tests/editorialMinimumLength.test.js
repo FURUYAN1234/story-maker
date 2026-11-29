@@ -57,6 +57,32 @@ test('manga format repair includes exact geometry errors and page rules without 
   await assert.rejects(runtime.prepareEditorialManuscript({text:broken,mode:'4koma_scenario',callAi:async()=>complete.slice(0,complete.indexOf('[6コマ目]'))}), /6コマ.*5コマ/);
 });
 
+test('repairing a missing story field retains the original slanted divider, open edge and inset', async () => {
+  const base = scenarioFixture().replace('状況:', '状況: ' + '二人の視線と手元を描く。'.repeat(150));
+  const composition = {
+    layout: 'free', reason: '札を渡す手を大きく描き、相手の小さな反応を差し込む。',
+    frames: [
+      { x: .4, y: 0, w: .6, h: .32, corners: [[1/3,0],[1,0],[1,1],[0,1]] },
+      { x: 0, y: 0, w: .6, h: .32, corners: [[0,0],[1,0],[2/3,1],[0,1]] },
+      { x: 0, y: .32, w: 1, h: .68, borders: { bottom: 'open' } },
+      { x: .06, y: .78, w: .26, h: .13, insetOf: 3 },
+    ],
+    heroPanels: [3], breakouts: [], bleed: [],
+    foregrounds: [{ panel: 3, character: '係員', over: [2], placement: '手前に伸びた手を左上のコマの空いた部分へ重ねる。' }],
+  };
+  const line = 'PageComposition: ' + JSON.stringify(composition);
+  const original = base.replace(/^PageComposition:.+$/m, () => line);
+  assert.equal(candidate.hasEditorialModeFormat(original, '4koma_scenario'), true);
+  const broken = original.replace(/^Location:.+$/m, 'Location:');
+  const prompt = runtime.buildEditorialFormatRepairPrompt({ text: broken, mode: '4koma_scenario' });
+  assert.doesNotMatch(prompt, /物語のコマ矩形は重ねません/);
+  for (const response of [base, base.replace(/^PageComposition:.+\n/m, '')]) {
+    const fixed = await runtime.prepareEditorialManuscript({ text: broken, mode: '4koma_scenario', callAi: async () => response });
+    assert.equal(fixed.match(/^PageComposition:.+$/m)?.[0], line);
+    assert.equal(candidate.hasEditorialModeFormat(fixed, '4koma_scenario'), true);
+  }
+});
+
 test('automatic review clears the running state after failure and a subsequent successful review', async () => {
   const elements = new Map();
   const element = id => {
