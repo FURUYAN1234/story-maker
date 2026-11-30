@@ -7,20 +7,15 @@ import { Jo } from '../src/promptBuilder.js';
 import { buildPrompt } from '../src/prompt.js';
 import { buildQualityContract } from '../src/modeContracts.js';
 import { buildOutputModeStrictContract, buildFinalOutputFormatCheck } from '../src/outputModeContracts.js';
-import { checkContractSources, defaultNanoRoot, sourceHash } from './nanoContractSources.mjs';
+import { checkContractSources, defaultNanoRoot, readContractTarget, reviewedContract, sourceHash } from './nanoContractSources.mjs';
 import { SCENARIO_PAGE_COMPOSITION } from '../src/vendor/nanoMangaPageComposition.js';
 import { checkParserCompatibility } from './nanoParserCompatibility.mjs';
 
 const nanoRoot = defaultNanoRoot;
 
 const nanoPromptFile = path.join(nanoRoot, 'src', 'lib', 'prompts.js');
-// Updated after reviewing the current adjacent Nano Banana Pro STEP2 contract.
-const baseline = JSON.parse(fs.readFileSync(new URL('./nano-contract-baseline.json', import.meta.url), 'utf8'));
 const legacy = process.argv.includes('--legacy-8.2.4');
 const layoutSource = 'src/lib/manga-page-composition.js';
-const contractBaseline = legacy
-  ? { ...baseline.legacy, files: { ...baseline.files, ...baseline.legacy.files } }
-  : baseline;
 
 function fail(message) {
   console.error(`[nano-4koma-contract] ${message}`);
@@ -46,12 +41,17 @@ if (!fs.existsSync(nanoPromptFile)) {
   fail(`Manga prompt source not found at ${nanoPromptFile}. Restore the adjacent checkout or set NANO_BANANA_PRO_ROOT.`);
   process.exit(1);
 }
-if (legacy && JSON.parse(fs.readFileSync(path.join(nanoRoot, 'package.json'), 'utf8')).version !== baseline.legacy.mangaVersion) {
-  fail('Legacy compatibility requires the reviewed manga v8.2.4 source.');
+let target;
+try {
+  target = readContractTarget(nanoRoot, { legacy });
+} catch (error) {
+  fail(error.message);
+  process.exit(1);
 }
+const { version, baseline: contractBaseline } = target;
 for (const error of checkContractSources(nanoRoot, contractBaseline)) fail(error);
 if (process.exitCode) process.exit(process.exitCode);
-if (baseline.files[layoutSource] !== sourceHash(fs.readFileSync(new URL('../src/vendor/nanoMangaPageComposition.js', import.meta.url), 'utf8'))) fail('The bundled PageComposition validator differs from the reviewed current manga source. Review and synchronize it.');
+if (reviewedContract.files[layoutSource] !== sourceHash(fs.readFileSync(new URL('../src/vendor/nanoMangaPageComposition.js', import.meta.url), 'utf8'))) fail('The bundled PageComposition validator differs from the reviewed current manga source. Review and synchronize it.');
 if (sourceHash(fs.readFileSync(path.join(nanoRoot, 'src/lib/page-production-contract.js'), 'utf8')) !== sourceHash(fs.readFileSync(new URL('../src/vendor/page-production-contract.js', import.meta.url), 'utf8'))) fail('The bundled internal book-mode dependency differs from the reviewed manga source.');
 if (process.exitCode) process.exit(process.exitCode);
 
@@ -83,8 +83,7 @@ try {
   if (hash(freeLayoutPrompt.replace(/\r\n?/g, '\n')) !== contractBaseline.freeLayoutPromptSha256) fail('Manga emitted free-layout contract changed. Review Story Maker generation and parser compatibility before updating the baseline.');
   if (!NANO_SCENARIO_CONTRACT.includes(SCENARIO_PAGE_COMPOSITION)) fail('Story generation is missing current page composition guidance.');
   const cases = await checkParserCompatibility(server, { legacy });
-  const version = legacy ? baseline.legacy.mangaVersion : baseline.mangaVersion;
-  console.log(`[nano-4koma-contract] Actual manga v${version} parser: ${cases} compatibility cases passed.`);
+  console.log(`[nano-4koma-contract] Actual manga v${version} parser: ${cases} compatibility cases passed. Reviewed source snapshot: v${contractBaseline.mangaVersion}.`);
 } catch (error) {
   fail(error.message);
 } finally { await server.close(); }
