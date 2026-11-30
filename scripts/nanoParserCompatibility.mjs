@@ -93,6 +93,31 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
   assert.deepEqual(validateMangaScenario(editable,cast,options),originalValidation,'restoring the exact original text restores validity');
   assert.equal(isNanoScenarioComplete(editable),true);
 
+  const handoff = into => editable.replace(json, JSON.stringify({
+    ...freeComposition, foregrounds: [],
+    breakouts: [{ panel: 1, part: '係員の肩から続く腕と返却札を支える手', into }],
+  }))
+    .replace(/^状況: .+$/m, '状況: 係員が共有辺の近くで身体をひねり、肩から続く腕で返却札を差し出す。')
+    .replace(/^\[2コマ目\]\n[\s\S]*?(?=^\[3コマ目\])/m, panel => panel
+      .replace(/^BalloonLayout: .+$/m, 'BalloonLayout: [{"speaker":"来訪者","x":0.3,"anchor":"左手前の来訪者の頭","route":"左上から頭へ短い尾"}]')
+      .replace(/^状況: .+$/m, '状況: 少し経ってから来訪者が受け取った返却札を手元で確認する。')
+      .replace('係員「こちらへどうぞ。」', '来訪者「受け取りました。」'));
+  const validHandoff = handoff(2);
+  assert.equal(isNanoScenarioComplete(validHandoff), true, 'an adjacent handoff remains a valid Story output');
+  assert.equal(validateMangaScenario(validHandoff, cast, options).ok, true, 'Manga rejected the adjacent handoff');
+  assert.deepEqual(readPageComposition(validHandoff, 4), readStoryComposition(validHandoff, 4));
+  const handoffDialogue = getScenarioPanelBlocks(validHandoff).map(panel =>
+    extractDialogueOnly(panel.text, cast, { asEntries: true, forImagePrompt: true }).map(entry => [entry.speaker, entry.text]));
+  assert.deepEqual(handoffDialogue, [
+    [['係員', 'こちらへどうぞ。']], [['来訪者', '受け取りました。']],
+    [['係員', 'こちらへどうぞ。']], [['係員', 'こちらへどうぞ。']],
+  ], 'the handoff must preserve speaker order and dialogue');
+  const nonAdjacentHandoff = handoff(3);
+  assert.equal(isNanoScenarioComplete(nonAdjacentHandoff), false, 'Story accepted a handoff across non-adjacent frames');
+  const nonAdjacentValidation = validateMangaScenario(nonAdjacentHandoff, cast, options);
+  assert.equal(nonAdjacentValidation.ok, false, 'Manga accepted a handoff across non-adjacent frames');
+  assert.match(nonAdjacentValidation.compositionError, /PageComposition/);
+
   const angled = [
     { x: .5, y: 0, w: .5, h: .5, corners: [[.2, 0], [1, 0], [1, 1], [0, 1]] },
     { x: 0, y: 0, w: .6, h: .5, corners: [[0, 0], [1, 0], [5 / 6, 1], [0, 1]] },
@@ -142,5 +167,5 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
     assert.equal(validation.ok, false, 'Manga accepted ' + name);
     assert.match(validation.compositionError, /PageComposition/);
   }
-  return cases.length + invalid.length + 4 + 9 + drafts.length + 2 + structuredCases.length + invalidFrames.length;
+  return cases.length + invalid.length + 4 + 9 + drafts.length + 4 + structuredCases.length + invalidFrames.length;
 }

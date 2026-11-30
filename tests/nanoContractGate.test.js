@@ -65,18 +65,25 @@ test('each package selects one complete reviewed snapshot and rejects files from
     return readContractTarget(scratch, options);
   };
   const production = targetFor('8.2.9').baseline;
-  const candidate = targetFor('8.3.0').baseline;
+  const prior = targetFor('8.3.0').baseline;
+  const candidate = targetFor('8.3.1').baseline;
   assert.equal(production.mangaVersion, '8.2.9');
-  assert.equal(candidate.mangaVersion, '8.3.0');
+  assert.equal(prior.mangaVersion, '8.3.0');
+  assert.equal(candidate.mangaVersion, '8.3.1');
   const changed = ['docs/scenario_spec.md', 'src/lib/scenario-validation.js', 'src/lib/reference-assets.js'];
-  assert.deepEqual(contractSourceFiles.filter(file => production.files[file] !== candidate.files[file]), changed);
-  for (const [selected, other] of [[production, candidate], [candidate, production]]) {
-    assert.deepEqual(checkContractSourceHashes(selected.files, selected), []);
-    for (const file of changed) {
-      const mixed = { ...selected.files, [file]: other.files[file] };
-      const errors = checkContractSourceHashes(mixed, selected);
-      assert.equal(errors.length, 1);
-      assert.ok(errors[0].includes('source changed: ' + file));
+  for (const [older, newer, expected] of [
+    [production, prior, changed],
+    [prior, candidate, ['src/lib/panel-utils.js', 'src/lib/manga-page-composition.js']],
+  ]) {
+    assert.deepEqual(contractSourceFiles.filter(file => older.files[file] !== newer.files[file]), expected);
+    for (const [selected, other] of [[older, newer], [newer, older]]) {
+      assert.deepEqual(checkContractSourceHashes(selected.files, selected), []);
+      for (const file of expected) {
+        const mixed = { ...selected.files, [file]: other.files[file] };
+        const errors = checkContractSourceHashes(mixed, selected);
+        assert.equal(errors.length, 1);
+        assert.ok(errors[0].includes('source changed: ' + file));
+      }
     }
   }
   for (const version of ['8.2.6', '8.2.7', '8.2.8']) assert.equal(targetFor(version).baseline, production);
