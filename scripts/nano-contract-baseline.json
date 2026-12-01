@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "mangaVersion": "8.3.1",
-  "mangaCommit": "d7fb5a03a4c52e04c0aa9d06e2180db2f7d57462",
+  "mangaVersion": "8.3.2",
+  "mangaCommit": "0d02d0b2bf1e69a08fc7a7b41ca9fdf00bbd4b99",
   "reviewedWorkingTree": false,
-  "scope": "Keeps the scenario input schema and dialogue parsing intact. Clarifies natural reach at a shared edge and distinguishes same-moment contact from later possession. Counts locally present bodies without counting adjacent actors and prior item owners as duplicate appearances.",
+  "scope": "The reviewed v8.3.2 scenario contract matches v8.3.1. It keeps the scenario input schema and dialogue parsing intact, clarifies natural reach at a shared edge, and distinguishes same-moment contact from later possession. Counts locally present bodies without counting adjacent actors and prior item owners as duplicate appearances.",
   "files": {
     "docs/scenario_spec.md": "4c29ca98190aa9589f67d5e287d8a094f8c0a712476cf08a6a8fe13f8b5f892d",
     "src/lib/scenario-provider.js": "7f4d9f141fd61de5de5c4e169e3af96b836a230a3a7b8fbeb6655d0cafd28d8e",

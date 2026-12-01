@@ -66,10 +66,11 @@ test('each package selects one complete reviewed snapshot and rejects files from
   };
   const production = targetFor('8.2.9').baseline;
   const prior = targetFor('8.3.0').baseline;
-  const candidate = targetFor('8.3.1').baseline;
+  const candidate = targetFor('8.3.2').baseline;
   assert.equal(production.mangaVersion, '8.2.9');
   assert.equal(prior.mangaVersion, '8.3.0');
-  assert.equal(candidate.mangaVersion, '8.3.1');
+  assert.equal(candidate.mangaVersion, '8.3.2');
+  assert.equal(targetFor('8.3.1').baseline, candidate);
   const changed = ['docs/scenario_spec.md', 'src/lib/scenario-validation.js', 'src/lib/reference-assets.js'];
   for (const [older, newer, expected] of [
     [production, prior, changed],
