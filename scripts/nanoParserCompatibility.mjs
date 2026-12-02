@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { isNanoScenarioComplete } from '../src/nanoScenarioContract.js';
+import { finalizeNanoScenarioOutput, isNanoScenarioComplete } from '../src/nanoScenarioContract.js';
 import { readPageComposition as readStoryComposition } from '../src/vendor/nanoMangaPageComposition.js';
 import { scenarioFixture } from './fixtures/nanoScenarioFixture.mjs';
 
@@ -76,6 +76,25 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
   const json=JSON.stringify(freeComposition);
   const editable=speaking.replace(/^PageComposition:.*$/m,'PageComposition: '+json);
   const options={scenarioMode:'experimental-manga'};
+  const withForegroundOver = over => speaking.replace('"over":[2]', '"over":' + JSON.stringify(over));
+  const scalar = withForegroundOver(2);
+  assert.equal(isNanoScenarioComplete(scalar), false, 'reading a manually supplied draft requires an array');
+  assert.equal(validateMangaScenario(scalar, cast, options).ok, false);
+  const emitted = finalizeNanoScenarioOutput('4koma_scenario', scalar);
+  assert.equal(emitted, speaking, 'only the generated recipient field changes; dialogue, speakers and layout stay intact');
+  assert.deepEqual(readPageComposition(emitted, 4), readStoryComposition(emitted, 4));
+  assert.equal(validateMangaScenario(emitted, cast, options).ok, true, 'both old and new manga parsers accept the emitted script');
+
+  const multiple = withForegroundOver([3, 2]);
+  assert.equal(finalizeNanoScenarioOutput('4koma_scenario', multiple), multiple);
+  assert.deepEqual(readPageComposition(multiple, 4).foregrounds[0].over, [3, 2]);
+  const invalidRecipients = ['2', null, 0, 1, 5, 2.5, [], [2, 2], [2, 1]];
+  for (const over of invalidRecipients) {
+    const source = withForegroundOver(over);
+    assert.throws(() => finalizeNanoScenarioOutput('4koma_scenario', source), { code: 'NANO_SCENARIO_INVALID' });
+    assert.throws(() => readStoryComposition(source, 4), /foregrounds\[0\]\.over/);
+    assert.equal(validateMangaScenario(source, cast, options).ok, false, 'the manga parser must reject an invalid foreground recipient');
+  }
   const originalValidation=validateMangaScenario(editable,cast,options);
   assert.equal(originalValidation.ok,true,'valid free four-panel source remains accepted');
   assert.equal(isNanoScenarioComplete(editable),true);
@@ -167,5 +186,5 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
     assert.equal(validation.ok, false, 'Manga accepted ' + name);
     assert.match(validation.compositionError, /PageComposition/);
   }
-  return cases.length + invalid.length + 4 + 9 + drafts.length + 4 + structuredCases.length + invalidFrames.length;
+  return cases.length + invalid.length + 4 + 9 + drafts.length + 4 + structuredCases.length + invalidFrames.length + 2 + invalidRecipients.length;
 }

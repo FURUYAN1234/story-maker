@@ -9,6 +9,12 @@ Manga scripts for Super FURU AI 4-koma System v8.2.7 can assign a curved or open
 - Use the manga app's unchanged page-composition validator and guidance, copied to `src/vendor/nanoMangaPageComposition.js` from its MIT-licensed `src/lib/manga-page-composition.js`. / 漫画アプリのMITライセンスの同ファイルから、ページ構成の検証と指示を変更せず取り込んでいます。
 
 
+### Foreground figures in STEP2 / STEP2の前景人物
+
+List the panels covered by a foreground figure in `foregrounds[].over`, for example `[2]` or `[3, 2]`. Story Maker converts a single integer in generated output to a one-element array before copying the script to STEP2. Manually edited scripts are checked as written. Both v8.3.8 and v8.3.9 accept the resulting array and preserve the order of panels, speakers and dialogue.
+
+前景人物が重なる先のコマを `foregrounds[].over` に `[2]` や `[3, 2]` のような配列で指定します。生成結果が整数の `2` なら、Story Makerが台本の確定時に `[2]` に整えます。手入力・編集した台本は記載どおりに検査します。元コマ自身、範囲外の番号、重複は修正が必要です。漫画アプリv8.3.9では、コマ数の自動選択中も該当欄を示して原案の修正を試みます。整形後の台本はv8.3.8にも渡せます。
+
 ### Character handoff / 人物設定の受け渡し
 
 When Story Maker has actually imported character-sheet images into its character settings, it outputs the scenario only. Supply the same sheets to the manga app and include references for all characters used. Images are not automatically compared between apps. Without an imported character sheet, Story Maker adds separate STEP1 character text after the final scenario and provides full, scenario-only and character-only copy. Names, appearance and clothing follow the scenario; different ages of one person stay within one entry. / Story Makerでキャラクターシート画像を実際に取り込み人物登録した場合は、台本だけを出力します。漫画アプリにも同じシートを読み込み、登場人物全員の資料を用意してください。両アプリの画像の同一性は自動照合しません。シート未取り込み時は、最終台本の完成後にSTEP1用人物設定を別途追加し、全文・台本のみ・人物設定のみの3種類をコピーできます。名前・外見・服装を台本に合わせ、同一人物の年齢違いは一つの項目内にまとめます。

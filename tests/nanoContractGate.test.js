@@ -66,15 +66,18 @@ test('each package selects one complete reviewed snapshot and rejects files from
   };
   const production = targetFor('8.2.9').baseline;
   const prior = targetFor('8.3.0').baseline;
-  const candidate = targetFor('8.3.2').baseline;
+  const previous = targetFor('8.3.2').baseline;
+  const candidate = targetFor('8.3.9').baseline;
   assert.equal(production.mangaVersion, '8.2.9');
   assert.equal(prior.mangaVersion, '8.3.0');
-  assert.equal(candidate.mangaVersion, '8.3.2');
-  assert.equal(targetFor('8.3.1').baseline, candidate);
+  assert.equal(previous.mangaVersion, '8.3.2');
+  assert.equal(candidate.mangaVersion, '8.3.9');
+  for (const patch of [1, 3, 4, 5, 6, 7, 8]) assert.equal(targetFor('8.3.' + patch).baseline, previous);
   const changed = ['docs/scenario_spec.md', 'src/lib/scenario-validation.js', 'src/lib/reference-assets.js'];
   for (const [older, newer, expected] of [
     [production, prior, changed],
-    [prior, candidate, ['src/lib/panel-utils.js', 'src/lib/manga-page-composition.js']],
+    [prior, previous, ['src/lib/panel-utils.js', 'src/lib/manga-page-composition.js']],
+    [previous, candidate, ['src/lib/scenario-provider.js', 'src/lib/manga-page-composition.js']],
   ]) {
     assert.deepEqual(contractSourceFiles.filter(file => older.files[file] !== newer.files[file]), expected);
     for (const [selected, other] of [[older, newer], [newer, older]]) {

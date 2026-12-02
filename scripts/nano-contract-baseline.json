@@ -1,16 +1,16 @@
 {
   "schemaVersion": 2,
-  "mangaVersion": "8.3.2",
-  "mangaCommit": "0d02d0b2bf1e69a08fc7a7b41ca9fdf00bbd4b99",
+  "mangaVersion": "8.3.9",
+  "mangaCommit": "7048a6b90bc50a993522b6bdd871e957165689af",
   "reviewedWorkingTree": false,
-  "scope": "The reviewed v8.3.2 scenario contract matches v8.3.1. It keeps the scenario input schema and dialogue parsing intact, clarifies natural reach at a shared edge, and distinguishes same-moment contact from later possession. Counts locally present bodies without counting adjacent actors and prior item owners as duplicate appearances.",
+  "scope": "Reviewed STEP2 automatic panel selection validates PageComposition inside its repair loop and retains the rejected layout for a retry. Generated integer foreground recipients are serialized as one-element arrays. Authored arrays, manual import, panel order, speakers and dialogue keep the same contract.",
   "files": {
     "docs/scenario_spec.md": "4c29ca98190aa9589f67d5e287d8a094f8c0a712476cf08a6a8fe13f8b5f892d",
-    "src/lib/scenario-provider.js": "7f4d9f141fd61de5de5c4e169e3af96b836a230a3a7b8fbeb6655d0cafd28d8e",
+    "src/lib/scenario-provider.js": "520a15a5c27dd7839ca2627e3873113f40ab14b5efe907cb74285781dc73d199",
     "src/lib/scenario-validation.js": "daa11e820b4f06d53ca4c3ce429261a80198e39839324b06923f22d6af667238",
     "src/lib/panel-utils.js": "bb22f81c4e812d0ea3487f06b4bc796f1042bd6d2f78d17b8993165bd2851594",
     "src/lib/bubble-text.js": "28006a79f28f7d05718f47cfbb187e0fe620da7d3f743548de26e9163a654e40",
-    "src/lib/manga-page-composition.js": "5cdad6cbd96c150d6d689a9561ada85e45e6644c7d3be01139449af90a23ba2f",
+    "src/lib/manga-page-composition.js": "c3c8a6a1ea3ee4115f5a99a0062e05c6f30b3b7654def2700bd482bce036c2df",
     "src/lib/story-structure.js": "aa4830a5986817fa177fec7308bb84182ee29539cfb33b1950e06e9292cc77c5",
     "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
     "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709",
@@ -19,6 +19,35 @@
   "freeLayoutPromptSha256": "f682faa71a681e7ed8332143061316605879a54fb5da4c3a441bf55d039a947d",
   "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
   "previousReleases": [
+    {
+      "mangaVersion": "8.3.2",
+      "mangaCommit": "0d02d0b2bf1e69a08fc7a7b41ca9fdf00bbd4b99",
+      "reviewedWorkingTree": false,
+      "scope": "The reviewed v8.3.2 scenario contract matches v8.3.1. It keeps the scenario input schema and dialogue parsing intact, clarifies natural reach at a shared edge, and distinguishes same-moment contact from later possession. Counts locally present bodies without counting adjacent actors and prior item owners as duplicate appearances.",
+      "files": {
+        "docs/scenario_spec.md": "4c29ca98190aa9589f67d5e287d8a094f8c0a712476cf08a6a8fe13f8b5f892d",
+        "src/lib/scenario-provider.js": "7f4d9f141fd61de5de5c4e169e3af96b836a230a3a7b8fbeb6655d0cafd28d8e",
+        "src/lib/scenario-validation.js": "daa11e820b4f06d53ca4c3ce429261a80198e39839324b06923f22d6af667238",
+        "src/lib/panel-utils.js": "bb22f81c4e812d0ea3487f06b4bc796f1042bd6d2f78d17b8993165bd2851594",
+        "src/lib/bubble-text.js": "28006a79f28f7d05718f47cfbb187e0fe620da7d3f743548de26e9163a654e40",
+        "src/lib/manga-page-composition.js": "5cdad6cbd96c150d6d689a9561ada85e45e6644c7d3be01139449af90a23ba2f",
+        "src/lib/story-structure.js": "aa4830a5986817fa177fec7308bb84182ee29539cfb33b1950e06e9292cc77c5",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c"
+      },
+      "freeLayoutPromptSha256": "f682faa71a681e7ed8332143061316605879a54fb5da4c3a441bf55d039a947d",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "compatibleVersions": [
+        "8.3.1",
+        "8.3.3",
+        "8.3.4",
+        "8.3.5",
+        "8.3.6",
+        "8.3.7",
+        "8.3.8"
+      ]
+    },
     {
       "mangaVersion": "8.3.0",
       "mangaCommit": "b255bc5cd593330b50b0baee0336e9f15541a071",
