@@ -68,12 +68,14 @@ test('each package selects one complete reviewed snapshot and rejects files from
   const prior = targetFor('8.3.0').baseline;
   const previous = targetFor('8.3.2').baseline;
   const foreground = targetFor('8.3.9').baseline;
-  const candidate = targetFor('8.4.0').baseline;
+  const formerCandidate = targetFor('8.4.0').baseline;
+  const candidate = targetFor('8.4.1').baseline;
   assert.equal(production.mangaVersion, '8.2.9');
   assert.equal(prior.mangaVersion, '8.3.0');
   assert.equal(previous.mangaVersion, '8.3.2');
   assert.equal(foreground.mangaVersion, '8.3.9');
-  assert.equal(candidate.mangaVersion, '8.4.0');
+  assert.equal(formerCandidate.mangaVersion, '8.4.0');
+  assert.equal(candidate.mangaVersion, '8.4.1');
   assert.match(foreground.ruleSha256.SCENARIO_EXPRESSIVE_STAGING_CONTRACT, /^[a-f0-9]{64}$/);
   assert.equal(candidate.ruleSha256?.SCENARIO_EXPRESSIVE_STAGING_CONTRACT, undefined);
   for (const patch of [1, 3, 4, 5, 6, 7, 8]) assert.equal(targetFor('8.3.' + patch).baseline, previous);
@@ -82,7 +84,8 @@ test('each package selects one complete reviewed snapshot and rejects files from
     [production, prior, changed],
     [prior, previous, ['src/lib/panel-utils.js', 'src/lib/manga-page-composition.js']],
     [previous, foreground, ['src/lib/scenario-provider.js', 'src/lib/manga-page-composition.js']],
-    [foreground, candidate, ['src/lib/scenario-provider.js', 'src/lib/scenario-validation.js', 'src/lib/panel-utils.js']],
+    [foreground, formerCandidate, ['src/lib/scenario-provider.js', 'src/lib/scenario-validation.js', 'src/lib/panel-utils.js']],
+    [formerCandidate, candidate, ['src/lib/panel-utils.js']],
   ]) {
     assert.deepEqual(contractSourceFiles.filter(file => older.files[file] !== newer.files[file]), expected);
     for (const [selected, other] of [[older, newer], [newer, older]]) {
