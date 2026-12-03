@@ -1,14 +1,14 @@
 {
   "schemaVersion": 2,
-  "mangaVersion": "8.3.9",
-  "mangaCommit": "7048a6b90bc50a993522b6bdd871e957165689af",
+  "mangaVersion": "8.4.0",
+  "mangaCommit": "1cb279196160525771d1276596f20e07b008e6e3",
   "reviewedWorkingTree": false,
-  "scope": "Reviewed STEP2 automatic panel selection validates PageComposition inside its repair loop and retains the rejected layout for a retry. Generated integer foreground recipients are serialized as one-element arrays. Authored arrays, manual import, panel order, speakers and dialogue keep the same contract.",
+  "scope": "Reviewed Japanese panel tags and scene-based medium choice, quoted tags, and unique hiragana given-name cast resolution. Panel count, layout schema, source dialogue and the ordinary four-panel output contract are retained.",
   "files": {
     "docs/scenario_spec.md": "4c29ca98190aa9589f67d5e287d8a094f8c0a712476cf08a6a8fe13f8b5f892d",
     "src/lib/scenario-provider.js": "520a15a5c27dd7839ca2627e3873113f40ab14b5efe907cb74285781dc73d199",
     "src/lib/scenario-validation.js": "daa11e820b4f06d53ca4c3ce429261a80198e39839324b06923f22d6af667238",
-    "src/lib/panel-utils.js": "bb22f81c4e812d0ea3487f06b4bc796f1042bd6d2f78d17b8993165bd2851594",
+    "src/lib/panel-utils.js": "f2be6386cf88b0945617a89c324390388a127c57544d7201d9560448348d90c8",
     "src/lib/bubble-text.js": "28006a79f28f7d05718f47cfbb187e0fe620da7d3f743548de26e9163a654e40",
     "src/lib/manga-page-composition.js": "c3c8a6a1ea3ee4115f5a99a0062e05c6f30b3b7654def2700bd482bce036c2df",
     "src/lib/story-structure.js": "aa4830a5986817fa177fec7308bb84182ee29539cfb33b1950e06e9292cc77c5",
@@ -16,9 +16,32 @@
     "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709",
     "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c"
   },
-  "freeLayoutPromptSha256": "f682faa71a681e7ed8332143061316605879a54fb5da4c3a441bf55d039a947d",
+  "freeLayoutPromptSha256": "635ba595126507fce40e30b6c3764a97e3f636231e55ab252c977c32f30ed01c",
   "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
   "previousReleases": [
+    {
+      "mangaVersion": "8.3.9",
+      "mangaCommit": "7048a6b90bc50a993522b6bdd871e957165689af",
+      "reviewedWorkingTree": false,
+      "scope": "Reviewed STEP2 automatic panel selection validates PageComposition inside its repair loop and retains the rejected layout for a retry. Generated integer foreground recipients are serialized as one-element arrays. Authored arrays, manual import, panel order, speakers and dialogue keep the same contract.",
+      "files": {
+        "docs/scenario_spec.md": "4c29ca98190aa9589f67d5e287d8a094f8c0a712476cf08a6a8fe13f8b5f892d",
+        "src/lib/scenario-provider.js": "520a15a5c27dd7839ca2627e3873113f40ab14b5efe907cb74285781dc73d199",
+        "src/lib/scenario-validation.js": "daa11e820b4f06d53ca4c3ce429261a80198e39839324b06923f22d6af667238",
+        "src/lib/panel-utils.js": "bb22f81c4e812d0ea3487f06b4bc796f1042bd6d2f78d17b8993165bd2851594",
+        "src/lib/bubble-text.js": "28006a79f28f7d05718f47cfbb187e0fe620da7d3f743548de26e9163a654e40",
+        "src/lib/manga-page-composition.js": "c3c8a6a1ea3ee4115f5a99a0062e05c6f30b3b7654def2700bd482bce036c2df",
+        "src/lib/story-structure.js": "aa4830a5986817fa177fec7308bb84182ee29539cfb33b1950e06e9292cc77c5",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c"
+      },
+      "freeLayoutPromptSha256": "f682faa71a681e7ed8332143061316605879a54fb5da4c3a441bf55d039a947d",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "7bead622a097c5d0b5c334dd13501474f73544f3b5bb4ccd120295a4e0752051"
+      }
+    },
     {
       "mangaVersion": "8.3.2",
       "mangaCommit": "0d02d0b2bf1e69a08fc7a7b41ca9fdf00bbd4b99",
@@ -46,7 +69,10 @@
         "8.3.6",
         "8.3.7",
         "8.3.8"
-      ]
+      ],
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "7bead622a097c5d0b5c334dd13501474f73544f3b5bb4ccd120295a4e0752051"
+      }
     },
     {
       "mangaVersion": "8.3.0",
@@ -65,12 +91,19 @@
         "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c"
       },
       "freeLayoutPromptSha256": "d0298e2356d6f6b4a51e05abe616324339bea8a49b3162edd4ee71743647a136",
-      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15"
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "7bead622a097c5d0b5c334dd13501474f73544f3b5bb4ccd120295a4e0752051"
+      }
     },
     {
       "mangaVersion": "8.2.9",
       "mangaCommit": "19ee3e677397a179c809ab03e877d68353b29b29",
-      "compatibleVersions": ["8.2.6", "8.2.7", "8.2.8"],
+      "compatibleVersions": [
+        "8.2.6",
+        "8.2.7",
+        "8.2.8"
+      ],
       "scope": "Retains the previously reviewed 8.2.6 working-tree contract. The v8.2.7, v8.2.8 and v8.2.9 tags have identical contract sources.",
       "files": {
         "docs/scenario_spec.md": "54ad618a7f093f397508767e13ab8dd98d7ef9ac6062d3f30781ebaeee21e89c",
@@ -85,7 +118,10 @@
         "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c"
       },
       "freeLayoutPromptSha256": "d0298e2356d6f6b4a51e05abe616324339bea8a49b3162edd4ee71743647a136",
-      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15"
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "7bead622a097c5d0b5c334dd13501474f73544f3b5bb4ccd120295a4e0752051"
+      }
     }
   ],
   "legacy": {

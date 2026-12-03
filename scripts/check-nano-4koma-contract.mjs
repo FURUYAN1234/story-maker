@@ -69,8 +69,8 @@ try {
   else if (hash(nanoContract) !== contractBaseline.step2ContractSha256) fail('Nano Banana Pro STEP2 contract changed. Review Story Maker 4koma_scenario before deploy.');
   for (const rule of NANO_SCENARIO_RULES) {
     const current = await server.ssrLoadModule('/src/lib/'+rule.file);
-    const legacyHash = legacy && contractBaseline.ruleSha256?.[rule.name];
-    const matches = legacyHash ? hash(current[rule.name]) === legacyHash : current[rule.name] === rule.text;
+    const reviewedHash = contractBaseline.ruleSha256?.[rule.name];
+    const matches = reviewedHash ? hash(current[rule.name]) === reviewedHash : current[rule.name] === rule.text;
     if (!matches) fail(rule.name+' changed. Review the shared Story Maker scenario contract.');
   }
   const current = await server.ssrLoadModule('/src/lib/constants.js');
