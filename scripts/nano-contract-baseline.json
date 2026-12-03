@@ -1,24 +1,44 @@
 {
   "schemaVersion": 2,
-  "mangaVersion": "8.4.1",
-  "mangaCommit": "2e1a348b04ba488b5c13966b68442e4609b6ee54",
+  "mangaVersion": "8.4.2",
+  "mangaCommit": "c04d8c8612e3ae0840810416849439b22e4d575d",
   "reviewedWorkingTree": false,
-  "scope": "The existing script grammar, panel count, composition, speech extraction and styles are retained. A uniquely identified short character name can carry visible acting from a script direction into the manga drawing prompt. Reviewed the app source diff and exercised the actual manga parser.",
+  "scope": "Reviewed the fixed-count full-auto structured response and the optional composition and writing guidance used only when a count is explicitly fixed. The Story Maker input format, existing script parsing, default free-layout prompt, numbered panel syntax and dialogue handling are tested through the current manga parser. Prior release contracts remain version-specific.",
   "files": {
     "docs/scenario_spec.md": "4c29ca98190aa9589f67d5e287d8a094f8c0a712476cf08a6a8fe13f8b5f892d",
-    "src/lib/scenario-provider.js": "ccce25dd466d42ed6ed0f9177e32c5bdce0cdca0c20824f40b905fd0e7243119",
+    "src/lib/scenario-provider.js": "211cb45aa8f2750e0b44ec7447d191364609350b70cf3d01c9a627e8d97e9dec",
     "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
     "src/lib/panel-utils.js": "c1f456bf880dd0f37687a48cdd191fc52e571bd0978199276931acb2e8ff81ce",
     "src/lib/bubble-text.js": "28006a79f28f7d05718f47cfbb187e0fe620da7d3f743548de26e9163a654e40",
-    "src/lib/manga-page-composition.js": "c3c8a6a1ea3ee4115f5a99a0062e05c6f30b3b7654def2700bd482bce036c2df",
-    "src/lib/story-structure.js": "aa4830a5986817fa177fec7308bb84182ee29539cfb33b1950e06e9292cc77c5",
+    "src/lib/manga-page-composition.js": "5251be9af1818f5211abfbace780627a942ff1ade3a19fdcfd33ce8f2316f788",
+    "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
+    "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
     "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
-    "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709",
-    "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c"
+    "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709"
   },
   "freeLayoutPromptSha256": "635ba595126507fce40e30b6c3764a97e3f636231e55ab252c977c32f30ed01c",
   "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
   "previousReleases": [
+    {
+      "mangaVersion": "8.4.1",
+      "mangaCommit": "2e1a348b04ba488b5c13966b68442e4609b6ee54",
+      "reviewedWorkingTree": false,
+      "scope": "The existing script grammar, panel count, composition, speech extraction and styles are retained. A uniquely identified short character name can carry visible acting from a script direction into the manga drawing prompt. Reviewed the app source diff and exercised the actual manga parser.",
+      "files": {
+        "docs/scenario_spec.md": "4c29ca98190aa9589f67d5e287d8a094f8c0a712476cf08a6a8fe13f8b5f892d",
+        "src/lib/scenario-provider.js": "ccce25dd466d42ed6ed0f9177e32c5bdce0cdca0c20824f40b905fd0e7243119",
+        "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
+        "src/lib/panel-utils.js": "c1f456bf880dd0f37687a48cdd191fc52e571bd0978199276931acb2e8ff81ce",
+        "src/lib/bubble-text.js": "28006a79f28f7d05718f47cfbb187e0fe620da7d3f743548de26e9163a654e40",
+        "src/lib/manga-page-composition.js": "c3c8a6a1ea3ee4115f5a99a0062e05c6f30b3b7654def2700bd482bce036c2df",
+        "src/lib/story-structure.js": "aa4830a5986817fa177fec7308bb84182ee29539cfb33b1950e06e9292cc77c5",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c"
+      },
+      "freeLayoutPromptSha256": "635ba595126507fce40e30b6c3764a97e3f636231e55ab252c977c32f30ed01c",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15"
+    },
     {
       "mangaVersion": "8.4.0",
       "mangaCommit": "365a62547e0a839c641ed9d4950a8d7247348b20",
