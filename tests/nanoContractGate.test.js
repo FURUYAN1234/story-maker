@@ -82,7 +82,7 @@ test('each package selects one complete reviewed snapshot and rejects files from
     [production, prior, changed],
     [prior, previous, ['src/lib/panel-utils.js', 'src/lib/manga-page-composition.js']],
     [previous, foreground, ['src/lib/scenario-provider.js', 'src/lib/manga-page-composition.js']],
-    [foreground, candidate, ['src/lib/panel-utils.js']],
+    [foreground, candidate, ['src/lib/scenario-provider.js', 'src/lib/scenario-validation.js', 'src/lib/panel-utils.js']],
   ]) {
     assert.deepEqual(contractSourceFiles.filter(file => older.files[file] !== newer.files[file]), expected);
     for (const [selected, other] of [[older, newer], [newer, older]]) {

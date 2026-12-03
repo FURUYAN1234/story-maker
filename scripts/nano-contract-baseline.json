@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
   "mangaVersion": "8.4.0",
-  "mangaCommit": "1cb279196160525771d1276596f20e07b008e6e3",
+  "mangaCommit": "365a62547e0a839c641ed9d4950a8d7247348b20",
   "reviewedWorkingTree": false,
-  "scope": "Reviewed Japanese panel tags and scene-based medium choice, quoted tags, and unique hiragana given-name cast resolution. Panel count, layout schema, source dialogue and the ordinary four-panel output contract are retained.",
+  "scope": "Reviewed Japanese panel tags and scene-based medium choice, quoted tags, and unique hiragana given-name cast resolution. Panel count, layout schema, source dialogue and the ordinary four-panel output contract are retained. An application-only full-auto panel-count selector adds an exact 4–8 constraint without changing the Story Maker script format or the manual generation contracts.",
   "files": {
     "docs/scenario_spec.md": "4c29ca98190aa9589f67d5e287d8a094f8c0a712476cf08a6a8fe13f8b5f892d",
-    "src/lib/scenario-provider.js": "520a15a5c27dd7839ca2627e3873113f40ab14b5efe907cb74285781dc73d199",
-    "src/lib/scenario-validation.js": "daa11e820b4f06d53ca4c3ce429261a80198e39839324b06923f22d6af667238",
+    "src/lib/scenario-provider.js": "ccce25dd466d42ed6ed0f9177e32c5bdce0cdca0c20824f40b905fd0e7243119",
+    "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
     "src/lib/panel-utils.js": "f2be6386cf88b0945617a89c324390388a127c57544d7201d9560448348d90c8",
     "src/lib/bubble-text.js": "28006a79f28f7d05718f47cfbb187e0fe620da7d3f743548de26e9163a654e40",
     "src/lib/manga-page-composition.js": "c3c8a6a1ea3ee4115f5a99a0062e05c6f30b3b7654def2700bd482bce036c2df",
