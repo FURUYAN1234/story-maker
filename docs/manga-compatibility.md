@@ -48,6 +48,7 @@ These are checks at explicit development/release events. No resident watcher, pe
 
 ## Reviewed manga versions / 確認済み漫画アプリ版
 
+- **v8.4.2** is the current reviewed manga source. Story Maker hands off 4–8-panel scenarios, including diagonal and inset layouts, and checks panel order, speaker and dialogue with the manga parser. The fixed-count options in the manga app do not change Story Maker's scenario format. / **v8.4.2** が現行の確認対象です。Story Makerは斜め枠や差し込み小コマを含む4〜8コマ台本を渡し、漫画側のパーサーでコマ順・話者・台詞を照合します。漫画アプリ側の固定コマ数指定を追加しても、Story Makerの台本形式は従来どおりです。
 - **v8.2.5** supports diagonal frames (`corners`) and inset panels (`insetOf`). Keep insets immediately after their parent in the reading order. Use v8.2.5 or later when handing off a scenario that uses these fields. / **v8.2.5** は斜め枠（`corners`）と差し込み小コマ（`insetOf`）に対応します。読順では差し込みを親コマの直後に置きます。これらの指定を使う台本はv8.2.5以降へ渡してください。
 - **v8.2.4** accepts the existing rectangular scenarios with their original dialogue and order. Use the original file when continuing an older work. / **v8.2.4** の矩形台本は台詞・読順を保ったまま使えます。旧作品を続ける場合は元のファイルを使ってください。
 - The main check compares the exact vendored module against the reviewed v8.2.5 source. To verify v8.2.4, set `NANO_BANANA_PRO_ROOT` to a separate checkout of that release and run `npm run check:nano-4koma-contract -- --legacy-8.2.4`. Both checks exercise the actual parser for each version. / 通常の検査はv8.2.5の確認済みソースと取り込んだコードを照合します。v8.2.4を確認するときは、その版のソースを `NANO_BANANA_PRO_ROOT` に指定し、`npm run check:nano-4koma-contract -- --legacy-8.2.4` を実行します。各版の実パーサーで動作を確認します。
