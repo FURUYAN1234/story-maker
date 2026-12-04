@@ -1,10 +1,12 @@
-# Story Maker v5.6.0 / AI物語メーカー
+# Story Maker v5.6.1 / AI物語メーカー
 
-[Release notes / 更新内容](docs/releases/v5.6.0.md)
+[Release notes / 更新内容](docs/releases/v5.6.1.md)
 
 Manga scenarios with diagonal frames or inset panels use the manga v8.2.5 layout contract. Existing rectangular scenarios retain their dialogue and reading order. / 斜め枠と差し込み小コマを使う台本は漫画アプリv8.2.5の仕様です。既存の矩形台本は台詞と読順を保持します。[Compatibility / 互換性](docs/manga-compatibility.md)
 
 Manga scripts for Super FURU AI 4-koma System v8.2.7 can assign a curved or open border to a panel edge and order foreground figures from distinct panels. The brush-up compares the revised layout with the saved reading order before accepting it. Transfer the page script to STEP2 and the character material to STEP1. / 漫画アプリv8.2.7向けの台本では枠の辺に曲線・開放を指定し、別のコマから出る前景の重なり順を決められます。改稿後は保存済みのコマ順と配置を照合します。台本はSTEP2へ、人物資料はSTEP1へ渡してください。
+
+Story Maker v5.6.1 updates the Windows MCP dependency and keeps the v8.4.2 compatibility check running in CI. / Story Maker v5.6.1はWindows版MCPの依存パッケージを更新し、CIでv8.4.2との互換性検査を継続できるようにしました。
 
 Story Maker v5.6.0 aligns the 4–8-panel handoff with Super FURU AI 4-koma System v8.4.2. Generated scripts convert a single foreground overlap such as `2` into `[2]`. When editing by hand, use an array such as `[2]` and leave out the source panel and duplicate panel numbers. / Story Maker v5.6.0は、Super FURU AI 4-koma System v8.4.2への4〜8コマ台本の受け渡しに対応します。生成結果の前景の重なり先が `2` なら `[2]` に整えます。手編集では `[2]` のような配列を使い、前景の元コマと重複する番号を除いてください。
 

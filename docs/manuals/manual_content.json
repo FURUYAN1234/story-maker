@@ -1,6 +1,6 @@
 {
   "app": "Story Maker",
-  "version": "5.6.0",
+  "version": "5.6.1",
   "editionDate": "2026年12月4日",
   "stem": "story-maker",
   "manual": [
@@ -47,7 +47,7 @@
         ],
         [
           "box",
-          "本書はStory Maker v5.6.0の操作説明です。お使いの版はアプリ画面と配布先で確認してください。"
+          "本書はStory Maker v5.6.1の操作説明です。お使いの版はアプリ画面と配布先で確認してください。"
         ],
         [
           "link",

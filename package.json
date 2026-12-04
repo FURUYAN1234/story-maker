@@ -1,7 +1,7 @@
 {
   "license": "MIT",
   "name": "story-maker",
-  "version": "5.6.0",
+  "version": "5.6.1",
   "private": true,
   "description": "AI Story Maker - multi-axis randomized story generator for Gemini and OpenAI APIs",
   "type": "module",
@@ -17,7 +17,8 @@
     "pretest": "npm run check:nano-4koma-contract",
     "test": "node scripts/run-tests.mjs",
     "release:preflight": "powershell -ExecutionPolicy Bypass -File ..\\scripts\\release_app_preflight.ps1 -App story-maker",
-    "release:app-preflight": "node scripts/release-preflight.mjs",
+    "release:app-preflight": "node scripts/release-preflight.mjs && npm run audit:mcp",
+    "audit:mcp": "npm audit --prefix mcp --audit-level=low",
     "release:verify": "node scripts/verify-release.mjs",
     "build": "npm run fix:generic-rules && npm run check:generic-rules && npm run check:nano-4koma-contract && vite build",
     "preview": "vite preview",
