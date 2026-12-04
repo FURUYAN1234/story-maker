@@ -22,7 +22,12 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
     '"x":0.7,"anchor":"画面右奥の係員の頭","route":"右上の余白から頭の輪郭へ短い尾"}]',
     '"x":0.7,"anchor":"画面右奥の係員の頭","route":"右上の余白から頭の輪郭へ短い尾"},{"speaker":"来訪者","x":0.3,"anchor":"左手前の頭","route":"左上から頭へ短い尾"}]',
   ).replace('係員「こちらへどうぞ。」', '係員「こちらへどうぞ。」\n来訪者「「返却」の箱ですね。」');
+  const staging = silent
+    .replace(/^状況: .+$/m, line => line + ' 係員を右に寄せ、左手前の返却札との間に床の余白を残す。')
+    .replace(/(\[2コマ目\]\n[\s\S]*?^状況: .+)$/m, '$1 来訪者の左の袖口が左へ動き、袖口だけにモーションブラーを入れる。札をつまむ指は鮮明に残す。');
+  assert.equal(finalizeNanoScenarioOutput('4koma_scenario', staging), staging, 'direction prose survives the ordinary Story Maker handoff');
   const cases = [
+    { name: 'asymmetric visual weight and local blur', source: staging, expected: [['こちらへどうぞ。'], ['こちらへどうぞ。'], ['こちらへどうぞ。'], []] },
     { name: 'silent ending, repeated camera and printed lettering', source: silent, expected: [['こちらへどうぞ。'], ['こちらへどうぞ。'], ['こちらへどうぞ。'], []] },
     { name: 'four speaking panels', source: speaking, expected: Array.from({ length: 4 }, () => ['こちらへどうぞ。']) },
     { name: 'multiple speakers and nested quotes', source: multiSpeaker, expected: [['こちらへどうぞ。', '「返却」の箱ですね。'], ['こちらへどうぞ。'], ['こちらへどうぞ。'], []] },
