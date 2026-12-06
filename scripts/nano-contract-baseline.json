@@ -1,27 +1,76 @@
 {
   "schemaVersion": 2,
-  "mangaVersion": "8.4.4",
-  "mangaCommit": "f72db65250b007967e6e278e221d1933db19e93f",
+  "mangaVersion": "8.4.7",
+  "mangaCommit": "85567fff066d2aa5feae4902995f3ecc1a33ba03",
   "reviewedWorkingTree": false,
-  "scope": "Reviewed localized blur and visual weight in the existing situation field. All structural sources, styles, panel numbering, composition, speakers and dialogue remain compatible. The established Story Maker script format passes the actual manga parser without runtime changes.",
+  "scope": "Reviewed optional adjacent-frame breakout timing, shared edge positions and contact targets, plus same-action cast counting and the distinction between prop text and dialogue. Clock dial and reader reveal are drawing instructions. Existing camera, panel order, speakers and dialogue are preserved by the handoff.",
   "files": {
-    "docs/scenario_spec.md": "4c29ca98190aa9589f67d5e287d8a094f8c0a712476cf08a6a8fe13f8b5f892d",
-    "src/lib/scenario-provider.js": "211cb45aa8f2750e0b44ec7447d191364609350b70cf3d01c9a627e8d97e9dec",
+    "docs/scenario_spec.md": "41843fea768f9fe1e06b4cdd6a628979059b4fc8187503bba41952ac578f562f",
+    "src/lib/scenario-provider.js": "dcf7c77bb92c4f02f87020238ec7906cfff4ba4787b97b6bf996f4d13a4797eb",
     "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
-    "src/lib/panel-utils.js": "c1f456bf880dd0f37687a48cdd191fc52e571bd0978199276931acb2e8ff81ce",
+    "src/lib/panel-utils.js": "4e1f27b69525ae1a9f4a2aad12c5708aee967e3e2146ecb878988ca784b2422d",
     "src/lib/bubble-text.js": "28006a79f28f7d05718f47cfbb187e0fe620da7d3f743548de26e9163a654e40",
-    "src/lib/manga-page-composition.js": "5251be9af1818f5211abfbace780627a942ff1ade3a19fdcfd33ce8f2316f788",
+    "src/lib/manga-page-composition.js": "f7458664c7f66e39bbadbd355e6ea1e5593058aefc6d53a05aec258279cf8d67",
     "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
     "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
     "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
     "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709"
   },
-  "freeLayoutPromptSha256": "a2bf5a1b6395c1d694cf34c84f3948e136dab1e1de28a48758db3b0a1bf67c34",
+  "freeLayoutPromptSha256": "b4eecc354c21ab29d529dc0f78304b50ef3358be21b244df8c4dc85c23b962ed",
   "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
   "ruleSha256": {
     "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "bd792c38d82136bd7c3fcb8ced725e9ec9107ba9531ccfaa875ac8d5b4edc345"
   },
   "previousReleases": [
+    {
+      "mangaVersion": "8.4.8",
+      "mangaCommit": "8e2e0885a19cdb0e5d9374552adfd96039e91d29",
+      "reviewedWorkingTree": false,
+      "scope": "Reviewed typography options limited to the image drawing path and one connected hand across adjacent frames. Existing scenario inputs, authored camera, panel order and speech attribution continue to use the same contract.",
+      "files": {
+        "docs/scenario_spec.md": "41843fea768f9fe1e06b4cdd6a628979059b4fc8187503bba41952ac578f562f",
+        "src/lib/scenario-provider.js": "dcf7c77bb92c4f02f87020238ec7906cfff4ba4787b97b6bf996f4d13a4797eb",
+        "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
+        "src/lib/panel-utils.js": "1418441afd5fd658474d6f2601f4fbf411950d160c5052f475193c878413636f",
+        "src/lib/bubble-text.js": "709668feef8547bacea0353f9904c83e83643c81053281984e40836ec94462b2",
+        "src/lib/manga-page-composition.js": "2cc768a046734a7cc7308db2fe1a69bd7f4ea7f600b25af2ff9028487d707bfd",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
+        "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709"
+      },
+      "freeLayoutPromptSha256": "b4eecc354c21ab29d529dc0f78304b50ef3358be21b244df8c4dc85c23b962ed",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "bd792c38d82136bd7c3fcb8ced725e9ec9107ba9531ccfaa875ac8d5b4edc345"
+      },
+      "compatibleVersions": [
+        "8.4.9"
+      ]
+    },
+    {
+      "mangaVersion": "8.4.4",
+      "mangaCommit": "f72db65250b007967e6e278e221d1933db19e93f",
+      "reviewedWorkingTree": false,
+      "scope": "Reviewed localized blur and visual weight in the existing situation field. All structural sources, styles, panel numbering, composition, speakers and dialogue remain compatible. The established Story Maker script format passes the actual manga parser without runtime changes.",
+      "files": {
+        "docs/scenario_spec.md": "4c29ca98190aa9589f67d5e287d8a094f8c0a712476cf08a6a8fe13f8b5f892d",
+        "src/lib/scenario-provider.js": "211cb45aa8f2750e0b44ec7447d191364609350b70cf3d01c9a627e8d97e9dec",
+        "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
+        "src/lib/panel-utils.js": "c1f456bf880dd0f37687a48cdd191fc52e571bd0978199276931acb2e8ff81ce",
+        "src/lib/bubble-text.js": "28006a79f28f7d05718f47cfbb187e0fe620da7d3f743548de26e9163a654e40",
+        "src/lib/manga-page-composition.js": "5251be9af1818f5211abfbace780627a942ff1ade3a19fdcfd33ce8f2316f788",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
+        "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709"
+      },
+      "freeLayoutPromptSha256": "a2bf5a1b6395c1d694cf34c84f3948e136dab1e1de28a48758db3b0a1bf67c34",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "bd792c38d82136bd7c3fcb8ced725e9ec9107ba9531ccfaa875ac8d5b4edc345"
+      }
+    },
     {
       "mangaVersion": "8.4.2",
       "mangaCommit": "c04d8c8612e3ae0840810416849439b22e4d575d",

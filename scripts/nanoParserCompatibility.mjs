@@ -63,7 +63,7 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
     assert.equal(validateMangaScenario(scenarioFixture({ count, composition: false }), cast, { scenarioMode: 'experimental-manga' }).ok, false);
   }
   const {createBookPageMode}=await server.ssrLoadModule('/src/lib/page-production-contract.js');
-  const {readPageComposition,pageCompositionRendering,scenarioPageCompositionInstruction,SCENARIO_PAGE_COMPOSITION:ordinaryGuidance}=await server.ssrLoadModule('/src/lib/manga-page-composition.js');
+  const {readPageComposition,pageCompositionRendering,scenarioPageCompositionInstruction,breakoutTiming,SCENARIO_PAGE_COMPOSITION:ordinaryGuidance}=await server.ssrLoadModule('/src/lib/manga-page-composition.js');
   assert.equal(scenarioPageCompositionInstruction('experimental-manga'),ordinaryGuidance,'ordinary 4–8 generation guidance must stay unchanged');
   for(const count of [1,2,3]){
     const composition={layout:'vertical_page',reason:'指定された動作と読順に必要な固定ページ。',heroPanels:[1],foregrounds:[],breakouts:[],bleed:[]};
@@ -142,6 +142,44 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
   assert.equal(nonAdjacentValidation.ok, false, 'Manga accepted a handoff across non-adjacent frames');
   assert.match(nonAdjacentValidation.compositionError, /PageComposition/);
 
+  let contactCaseCount = 0;
+  if (breakoutTiming) {
+    const breakout = {
+      panel: 1, into: 2, part: '係員の右手', at: 0.43,
+      timing: 'same_action', contact: '返却札の縁',
+    };
+    const withContact = (fields) => validHandoff.replace(/^PageComposition: (.+)$/m, (_, data) =>
+      'PageComposition: ' + JSON.stringify({ ...JSON.parse(data), breakouts: [{ ...breakout, ...fields }] }),
+    );
+    const sameAction = withContact({}).replace(
+      '少し経ってから来訪者が受け取った返却札を手元で確認する。',
+      '第1コマから続く係員の右手が返却札の縁に触れ、来訪者が手元を見る。',
+    );
+    const separateMoment = withContact({ timing: 'separate_moment', contact: undefined });
+    for (const source of [sameAction, separateMoment]) {
+      const finalized = finalizeNanoScenarioOutput('4koma_scenario', source);
+      assert.equal(finalized, source, 'Story must preserve the scenario and camera exactly');
+      assert.equal(validateMangaScenario(finalized, cast, options).ok, true, 'Manga rejected a valid breakout');
+      assert.deepEqual(readPageComposition(finalized, 4), readStoryComposition(finalized, 4));
+    }
+    assert.deepEqual(readPageComposition(sameAction, 4).breakouts, [breakout]);
+    assert.equal(readPageComposition(separateMoment, 4).breakouts[0].timing, 'separate_moment');
+    const invalidContact = [
+      [{ at: 0 }, 'at'],
+      [{ at: 1 }, 'at'],
+      [{ timing: 'a_later_panel' }, 'timing'],
+      [{ contact: ' ' }, 'contact'],
+    ];
+    for (const [fields, field] of invalidContact) {
+      const source = withContact(fields);
+      assert.throws(() => finalizeNanoScenarioOutput('4koma_scenario', source), { code: 'NANO_SCENARIO_INVALID' });
+      const validation = validateMangaScenario(source, cast, options);
+      assert.equal(validation.ok, false, 'Manga accepted an invalid breakout field');
+      assert.ok(validation.compositionError?.includes('breakouts[0].' + field));
+    }
+    contactCaseCount = 2 + invalidContact.length;
+  }
+
   const angled = [
     { x: .5, y: 0, w: .5, h: .5, corners: [[.2, 0], [1, 0], [1, 1], [0, 1]] },
     { x: 0, y: 0, w: .6, h: .5, corners: [[0, 0], [1, 0], [5 / 6, 1], [0, 1]] },
@@ -191,5 +229,5 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
     assert.equal(validation.ok, false, 'Manga accepted ' + name);
     assert.match(validation.compositionError, /PageComposition/);
   }
-  return cases.length + invalid.length + 4 + 9 + drafts.length + 4 + structuredCases.length + invalidFrames.length + 2 + invalidRecipients.length;
+  return cases.length + invalid.length + 4 + 9 + drafts.length + 4 + structuredCases.length + invalidFrames.length + 2 + invalidRecipients.length + contactCaseCount;
 }
