@@ -1,27 +1,50 @@
 {
   "schemaVersion": 2,
-  "mangaVersion": "8.4.7",
-  "mangaCommit": "85567fff066d2aa5feae4902995f3ecc1a33ba03",
+  "mangaVersion": "8.5.0",
+  "mangaCommit": "4be9af3cbb1a6acf28b50c163c37151fb8aee07f",
   "reviewedWorkingTree": false,
-  "scope": "Reviewed optional adjacent-frame breakout timing, shared edge positions and contact targets, plus same-action cast counting and the distinction between prop text and dialogue. Clock dial and reader reveal are drawing instructions. Existing camera, panel order, speakers and dialogue are preserved by the handoff.",
+  "scope": "Review the authored body crossing and inset border placement, and the panel-local distinction between a visible participant and the owner of a stationary prop. The existing script, Camera, balloon and PageComposition inputs remain valid. The Windows CLIP feature does not change the Story Maker handoff. The expressive staging text now calls for localized motion blur during fast action climaxes and preserves authored stillness.",
   "files": {
     "docs/scenario_spec.md": "41843fea768f9fe1e06b4cdd6a628979059b4fc8187503bba41952ac578f562f",
     "src/lib/scenario-provider.js": "dcf7c77bb92c4f02f87020238ec7906cfff4ba4787b97b6bf996f4d13a4797eb",
     "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
-    "src/lib/panel-utils.js": "4e1f27b69525ae1a9f4a2aad12c5708aee967e3e2146ecb878988ca784b2422d",
-    "src/lib/bubble-text.js": "28006a79f28f7d05718f47cfbb187e0fe620da7d3f743548de26e9163a654e40",
-    "src/lib/manga-page-composition.js": "f7458664c7f66e39bbadbd355e6ea1e5593058aefc6d53a05aec258279cf8d67",
+    "src/lib/panel-utils.js": "f2a642f495cfba9778d0fc22b222282a303c77a4cecb7fe3994f4735159f582f",
+    "src/lib/bubble-text.js": "709668feef8547bacea0353f9904c83e83643c81053281984e40836ec94462b2",
+    "src/lib/manga-page-composition.js": "557e92c63a208fb6f7003cf369a59fc928fe8b43018bb4d058545bee97ddf32b",
     "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
     "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
     "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
     "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709"
   },
-  "freeLayoutPromptSha256": "b4eecc354c21ab29d529dc0f78304b50ef3358be21b244df8c4dc85c23b962ed",
+  "freeLayoutPromptSha256": "58b294efbca412b4e2cbec2745e0bc8725022b032b41c507cc83c72f814efa3b",
   "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
   "ruleSha256": {
-    "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "bd792c38d82136bd7c3fcb8ced725e9ec9107ba9531ccfaa875ac8d5b4edc345"
+    "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "0b23444f281c920c845f3d050681718addf7101cd20fc54e5f3252e077b7b34c"
   },
   "previousReleases": [
+    {
+      "mangaVersion": "8.4.7",
+      "mangaCommit": "85567fff066d2aa5feae4902995f3ecc1a33ba03",
+      "reviewedWorkingTree": false,
+      "scope": "Reviewed optional adjacent-frame breakout timing, shared edge positions and contact targets, plus same-action cast counting and the distinction between prop text and dialogue. Clock dial and reader reveal are drawing instructions. Existing camera, panel order, speakers and dialogue are preserved by the handoff.",
+      "files": {
+        "docs/scenario_spec.md": "41843fea768f9fe1e06b4cdd6a628979059b4fc8187503bba41952ac578f562f",
+        "src/lib/scenario-provider.js": "dcf7c77bb92c4f02f87020238ec7906cfff4ba4787b97b6bf996f4d13a4797eb",
+        "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
+        "src/lib/panel-utils.js": "4e1f27b69525ae1a9f4a2aad12c5708aee967e3e2146ecb878988ca784b2422d",
+        "src/lib/bubble-text.js": "28006a79f28f7d05718f47cfbb187e0fe620da7d3f743548de26e9163a654e40",
+        "src/lib/manga-page-composition.js": "f7458664c7f66e39bbadbd355e6ea1e5593058aefc6d53a05aec258279cf8d67",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
+        "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709"
+      },
+      "freeLayoutPromptSha256": "b4eecc354c21ab29d529dc0f78304b50ef3358be21b244df8c4dc85c23b962ed",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "bd792c38d82136bd7c3fcb8ced725e9ec9107ba9531ccfaa875ac8d5b4edc345"
+      }
+    },
     {
       "mangaVersion": "8.4.8",
       "mangaCommit": "8e2e0885a19cdb0e5d9374552adfd96039e91d29",
@@ -47,6 +70,29 @@
       "compatibleVersions": [
         "8.4.9"
       ]
+    },
+    {
+      "mangaVersion": "8.4.6",
+      "mangaCommit": "2a222563a9b3390d92994d2095e5a695786e7cb6",
+      "reviewedWorkingTree": false,
+      "scope": "Reviewed scene transitions and silent beats and the distinction between speech and readable prop lettering. Applied the existing Story Maker script format to the current parser without changing Story Maker generation or the shared layout contract.",
+      "files": {
+        "docs/scenario_spec.md": "4c29ca98190aa9589f67d5e287d8a094f8c0a712476cf08a6a8fe13f8b5f892d",
+        "src/lib/scenario-provider.js": "dcfa43ce3601d94070862226996b323349f1bf910ee6a7870b6894ec50bd8410",
+        "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
+        "src/lib/panel-utils.js": "cad7e0d827f9fb47c4521616720c58be368cee2d24800f82114cdb2fa5c51aa6",
+        "src/lib/bubble-text.js": "28006a79f28f7d05718f47cfbb187e0fe620da7d3f743548de26e9163a654e40",
+        "src/lib/manga-page-composition.js": "5251be9af1818f5211abfbace780627a942ff1ade3a19fdcfd33ce8f2316f788",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
+        "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709"
+      },
+      "freeLayoutPromptSha256": "a2bf5a1b6395c1d694cf34c84f3948e136dab1e1de28a48758db3b0a1bf67c34",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "bd792c38d82136bd7c3fcb8ced725e9ec9107ba9531ccfaa875ac8d5b4edc345"
+      }
     },
     {
       "mangaVersion": "8.4.4",

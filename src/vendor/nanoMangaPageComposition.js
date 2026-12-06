@@ -369,8 +369,16 @@ function contactPartKind(part) {
   const name=part.normalize('NFKC').replace(/\([^()]*\)/g,'').trim().replace(/まで(?:の一続き|の輪郭)?$/u,'');
   if (/(?:靴先|(?:靴|シューズ|ブーツ)の(?:先端|つま先|爪先)|(?:shoe|boot)[ -]?(?:toe|tip)|toe\s+of\s+(?:the\s+)?(?:shoe|boot))$/iu.test(name)) return 'shoe';
   if (/(?:足先|つま先|爪先|足指|toes?)$/iu.test(name)) return 'foot';
-  if (/(?:前腕|腕|手首|手のひら|掌|手|指先|指|forearm|wrist|palm|hand|fingertips?|fingers?)$/iu.test(name)) return 'hand';
+  if (/(?:前腕|腕|手首|手のひら|掌|手|指先|指|指(?:先)?\s*(?:5|五)本|forearm|wrist|palm|hand|fingertips?|fingers?)$/iu.test(name)) return 'hand';
   return 'object';
+}
+
+function requestsAllFingers(b, panels = []) {
+  const description = [b.part, ...[b.panel, b.into].map(number => {
+    const panel = panels[number - 1];
+    return panel?.text ?? panel?.action;
+  })].filter(Boolean).join(' ').normalize('NFKC');
+  return /指(?:先)?(?:を|が|は|の)?\s*(?:5|五)本|(?:5|五)本(?:の)?指|(?:全部|すべて|全て)の指|指(?:先)?(?:を|が|は)?(?:全部|すべて|全て)|all (?:five|5) (?:fingers|digits|fingertips)/iu.test(description);
 }
 
 // Continue the approach through the seam. Pulling the tip toward the next
@@ -407,18 +415,26 @@ export function breakoutFrameDirections(composition, rects, panels) {
     const receivingEdge=breakoutEdge(target,source);
     const contact=b.contact?.trim();
     const moment=breakoutTiming(b,panels[b.into-1]?.text);
-    let landing='',anatomy='';
+    let landing='',anatomy='',foregroundContact='';
+    const kind=contactPartKind(b.part);
     if(moment==='same_action'&&contact) {
       const reach=.12*Math.min(source.w,source.h,target.w,target.h);
       const start=frameCenter(source).map((value,axis)=>point[axis]+.65*(value-point[axis]));
       const end=contactLanding(start,point,target,reach);
-      const kind=contactPartKind(b.part);
+      const allFingers=kind==='hand'&&requestsAllFingers(b,panels);
       const strokes=directions[b.panel-1].contactStrokes??=[];
-      strokes.push({kind,start,seam:point,tip:end,sharedEdge:[a,z],source:b.panel-1,target:b.into-1,width:.075*Math.min(source.w,source.h,target.w,target.h)});
+      strokes.push({kind,start,seam:point,tip:end,sharedEdge:[a,z],source:b.panel-1,target:b.into-1,width:.075*Math.min(source.w,source.h,target.w,target.h),...(allFingers?{allFingers}: {})});
       landing=`接点「${contact}」=P${b.into}内 ${local(target,end)}`;
       if(kind==='shoe')anatomy='送り側に膝・足首・一足の靴の履き口と踵を置く。足首がその履き口に収まり、靴の前部だけが境を越えて対象に触れる。';
       if(kind==='foot')anatomy='送り側のすねから同じ足首と踵を通して足先が対象へ届く。';
-      if(kind==='hand')anatomy='送り側の肩・肘から一本の前腕を通し、同じ手首から先の掌・指で対象に触れる。下図がある場合、太い起点がその肩口、途中の曲がりが肘。台本の視線とCameraを保ち、その肩から自然に届く場所に接点を置く。';
+      if(kind==='hand') {
+        anatomy='送り側の肩・肘・袖から同じ手首まで一続き。共有辺を通る前腕の両側を滑らかにつなぎ、枠の位置で袖の輪郭を突き出さない。袖口から手首を急に細くしない。二つ目の手首や掌は作らない。';
+        foregroundContact='一つの袖口に手首を自然な幅で収め、手の甲まで両側の輪郭をなだらかにつなぐ。同じ手を受け側で描き直さない。';
+        if (allFingers) {
+          anatomy+='掌と指先は受入コマ側に一度だけ描く。';
+          foregroundContact+=`「${contact}」の表面は手の背後。輪郭が重なる箇所では手が対象と枠線を隠す。元の動作のまま親指と残る4本の指先が一本ずつ読めるようにし、枠・対象・袖で欠かさない。`;
+        }
+      }
       directions[b.panel-1].contactSource={into:b.into,edge,part:b.part};
       const actions=directions[b.into-1].contactActions??=[];
       actions.push(`${landing}付近で、P${b.panel}から続く${b.part}の先端が対象に直接触れる。物に触れるのはこの一続きの部位。接点の奥に対象の反応とこの場面の背景を描く。`);
@@ -429,7 +445,7 @@ export function breakoutFrameDirections(composition, rects, panels) {
       : moment==='separate_moment'
         ? 'このコマは別時点。越えた輪郭の脇に独立した演技を置き、後の人物や物と接続しない。'
         : '続く同じ動作は越えた部位で一度だけ描く。別時点の演技はその脇へ置く。';
-    directions[b.into-1].incoming.push(`INCOMING FROM P${b.panel}: P${b.into}.${receivingEdge} ${local(target)} 付近でP${b.panel}の身体から続く${b.part}が手前に重なる。${timing}`);
+    directions[b.into-1].incoming.push(`INCOMING FROM P${b.panel}: P${b.into}.${receivingEdge} ${local(target)} 付近でP${b.panel}の身体から続く${b.part}が手前に重なる。${timing}${foregroundContact}`);
   }
   return directions;
 }
@@ -452,7 +468,7 @@ export function pageCompositionRendering(plan) {
     +c.bleed.map(b=>`FULL BLEED P${b.panel}: on ${b.edges.join(', ')} ONLY; apply the shared rule.\n`).join('')
     +(c.frames||[]).flatMap((f,i)=>[
       ...(f.corners?[`SLANTED FRAME P${i+1}: follow the four comic-area vertices (top-left, top-right, bottom-right, bottom-left): ${JSON.stringify(polygon(f).map(p=>p.map(n=>Number(n.toFixed(4)))))}. Keep the visibly diagonal sides and adjoining gutter; preserve the authored camera inside the frame.`]:[]),
-      ...(f.insetOf?[renderInset(f,i+1,c.frames[f.insetOf-1])]:[]),
+      ...(f.insetOf?[renderInset(f,i+1,c.frames[f.insetOf-1],c.foregrounds?.some(figure=>figure.panel===f.insetOf&&figure.over.includes(i+1)))]:[]),
       ...Object.entries(f.borders||{}).map(([edge,kind])=>renderExpressiveBorder(i+1,edge,kind)),
     ]).join('\n');
 }
@@ -462,9 +478,12 @@ export function renderExpressiveBorder(panel,edge,kind) {
   return `OPEN BORDER P${panel}: ${edge}. Leave this edge unruled. Use negative space, a change of value or an artwork silhouette to keep the story beat distinct. Keep any adjacent scene and its lettering readable. This does not imply full bleed.`;
 }
 
-function renderInset(frame, number, parent) {
+function renderInset(frame, number, parent, hasIncomingFigure) {
   const [horizontal,vertical,shape]=insetProfile(frame,parent);
-  return `INSET P${number} within P${frame.insetOf}: place a ${shape} inset at the ${vertical} ${horizontal} of its parent; comic-area bounds ${JSON.stringify([frame.x,frame.y,frame.w,frame.h])}. Keep its own Camera, border and distinct story beat; read it immediately after the parent. Protect the faces, essential action and lettering in both scenes.`;
+  const border=hasIncomingFigure
+    ? 'Keep the inset distinct. Use the bounds as a starting position and place its receiving edge through the authored body silhouette, behind the body. Draw the visible border segments outside that silhouette.'
+    : 'Keep its border and distinct story beat.';
+  return `INSET P${number} within P${frame.insetOf}: place a ${shape} inset at the ${vertical} ${horizontal} of its parent; comic-area bounds ${JSON.stringify([frame.x,frame.y,frame.w,frame.h])}. Keep its own Camera. ${border} Read it immediately after the parent. Protect the faces, essential action and lettering in both scenes.`;
 }
 
 export function pageCompositionForeground(plan,source) {
@@ -472,7 +491,10 @@ export function pageCompositionForeground(plan,source) {
   const rects=pageCompositionRects(plan);
   const dominant=(plan.composition.foregrounds||[]).map((f,i)=>`PAGE DOMINANT FIGURE F${i+1}: ${f.character}, source=P${f.panel}, overlapping ${f.over.map(n=>`P${n}`).join(', ')}. ${f.placement} ページの主役となる大きな一続きの身体を最初に配置し、周囲に小コマと台詞を収める。元場面のCamera・姿勢・道具とSOURCE MEDIUM ${source.panels[f.panel-1].style||'reference style'}を保持。身体と表情を大きく見せ、小コマと明確な大小差を作る。同じ人物の追加立ち絵や分離した頭を貼らない。枠線と溝は身体の背後で止め、その先で再開。越境部分もP${f.panel}の身体で、受入場面の新たな人物ではない。脚本上の別時点の再登場は独立した場面として残す。小コマの動作・顔・必要な道具・吹き出しを読めるように保つ。前景の台詞は元場面の発話一回だけ。境界や重なり量は自然に調整してよく、大きく一続きの人物と読みやすい物語を優先する。`);
   const layerOrder=dominant.length>1?'FOREGROUND LAYER ORDER: F1 is nearest, then F2 and later figures. Keep each figure one connected body owned by its own scene and Camera. If layers overlap, retain distinct silhouettes, contacts and dialogue; do not imply a new encounter between different moments.':'';
-  return [layerOrder,...dominant,...plan.composition.breakouts.map((b,i)=>{
+  const insetStaging=(plan.composition.foregrounds||[]).flatMap(f=>f.over
+    .filter(panel=>rects[panel-1]?.insetOf===f.panel)
+    .map(panel=>`PAGE FIGURE OVER INSET P${panel}: P${f.panel}の元の画角で、越える指定部位の輪郭を先に置き、差し込みの内側まで一続きに見せる。腕や道具だけを伸ばして他の指定部位を枠内に戻さない。指定部位の両側に差し込みの内外が見える位置まで、身体の画面配置か受け側の一辺を調整する。身体の長さや元のCameraは保つ。その一辺の枠線と白溝は輪郭の背後に隠し、輪郭の両側に続く線の端を見せる。差し込み自身の画角、読順、顔・道具・文字は空いている側で保持。`));
+  return [layerOrder,...dominant,...insetStaging,...plan.composition.breakouts.map((b,i)=>{
     const a=rects[b.panel-1],t=rects[b.into-1],{edge,points}=sharedFrameEdge(a,t);
     const seam=a.corners||t.corners?`segment ${JSON.stringify(points[0])} to ${JSON.stringify(points[1])}`:['left','right'].includes(edge)
       ?`x=${edge==='left'?a.x:a.x+a.w}, y=${Math.max(a.y,t.y)}..${Math.min(a.y+a.h,t.y+t.h)}`
@@ -486,13 +508,38 @@ export function requiredCompositionChecks(plan) {
   if(!c)return [];
   return [...c.heroPanels.map(panel=>({id:`hero:P${panel}`,panel})),
     ...(c.foregrounds||[]).map(f=>({id:`foreground:P${f.panel}`,panel:f.panel})),
-    ...c.breakouts.map(b=>({id:`breakout:P${b.panel}`,panel:b.panel})),
+    ...c.breakouts.map(b=>{
+      const receiving=plan.panels?.[b.into-1];
+      const requiresFingertips=Boolean(b.contact && contactPartKind(b.part)==='hand'
+        && breakoutTiming(b,receiving?.text??receiving?.action)==='same_action' && requestsAllFingers(b,plan.panels));
+      return {id:`breakout:P${b.panel}`,panel:b.panel,...(requiresFingertips?{requiresFingertips:true}:{})};
+    }),
     ...(c.frames||[]).flatMap((f,i)=>[
       ...(f.corners?[{id:`slant:P${i+1}`,panel:i+1}]:[]),
       ...(f.insetOf?[{id:`inset:P${i+1}`,panel:i+1}]:[]),
       ...Object.keys(f.borders||{}).map(edge=>({id:`border:P${i+1}:${edge}`,panel:i+1})),
     ]),
     ...c.bleed.flatMap(b=>b.edges.map(edge=>({id:`bleed:P${b.panel}:${edge}`,panel:b.panel})))];
+}
+
+const HAND_DIGITS = ['thumb','index','middle','ring','little'];
+
+function observesFiveFingertips(fingertips) {
+  if (!Array.isArray(fingertips) || fingertips.length !== HAND_DIGITS.length) return false;
+  const digits = new Set();
+  const contours = new Set();
+  const positions = [];
+  for (const tip of fingertips) {
+    const {digit,position,contour}=tip??{};
+    if (!HAND_DIGITS.includes(digit) || !Array.isArray(position) || position.length!==2
+      || !position.every(value=>Number.isFinite(value)&&value>=0&&value<=1)
+      || typeof contour!=='string' || contour.trim().length<6) return false;
+    if (positions.some(([x,y])=>Math.hypot(position[0]-x,position[1]-y)<.005)) return false;
+    digits.add(digit);
+    contours.add(contour.trim());
+    positions.push(position);
+  }
+  return digits.size===HAND_DIGITS.length && contours.size===HAND_DIGITS.length;
 }
 
 export function inspectCompositionChecks(review, plan) {
@@ -514,8 +561,9 @@ export function inspectCompositionChecks(review, plan) {
       :expected.id.startsWith('inset:')?observedFrame?.insetOf===plan.composition.frames[expected.panel-1].insetOf
         :borderEdge?appearance===plan.composition.frames[expected.panel-1].borders[borderEdge]
           &&typeof observedFrame?.edgeEvidence==='string'&&observedFrame.edgeEvidence.trim().length>=8:true;
+    const fingertipsObserved=!expected.requiresFingertips||observesFiveFingertips(c?.fingertips);
     return {...expected,status:matches.length===1&&['pass','fail'].includes(c.status)&&typeof c.observed==='string'&&c.observed.trim().length>=8
-      &&(c.status!=='pass'||shapeObserved)?c.status:'uncertain',observed:c?.observed||'',
+      &&(c.status!=='pass'||(shapeObserved&&fingertipsObserved))?c.status:'uncertain',observed:c?.observed||'',
       materialImpact:c?.materialImpact,impactReason:c?.impactReason};
   });
   return {status:checks.some(c=>c.status==='fail')?'fail':checks.every(c=>c.status==='pass')?'pass':'uncertain',checks};
@@ -555,7 +603,12 @@ export function pageCompositionReview(plan) {
   if(!plan.composition)return '';
   const sceneContinuity = 'SCENE IDENTITY BEFORE FOREGROUND COMPLIANCE: A scripted reappearance in a later panel is its own scene, including a naturally cropped head or shoulder. Do not attach that later actor to the preceding dominant figure merely because the same character was requested to overlap that panel. First trace the actual dominant silhouette across the page. A coherent figure crossing a different neighboring edge/body part is minor_variation when story, dialogue and hierarchy remain readable; a separate scripted reaction is not a severed body. Report a disconnected-body defect only for a visibly detached or duplicated anatomical fragment of the SAME scene/body, with its incompatible contours located. An unconfirmed intended connection is uncertain, never evidence of physical damage. The local CAST COUNT check compares grounded physical counts only; another category\'s defect label cannot turn one observed actor into a missing or duplicate actor.';
   const contactChecks=(plan.composition.breakouts||[]).filter(b=>b.contact&&breakoutTiming(b,plan.panels?.[b.into-1]?.action)==='same_action')
-    .map(b=>`breakout:P${b.panel} → P${b.into}: Trace ${b.part} from its source to what its tip actually touches. Locate ${b.contact} independently. If a separate hand or foot makes the scripted contact, describe both locations and the effect on the action. A natural shift in position is fine. If either is hidden report uncertain.`);
+    .map(b=>{
+      const hand=contactPartKind(b.part)==='hand'
+        ? ` Trace the single cuff, wrist and palm across the seam. Trace both outer contours. A second wrist, a separate spike emerging at the shared border, or an abrupt pinch at the wrist that breaks the sleeve-to-hand anatomy fails. Point to the discontinuity and distinguish it from ordinary cuff folds, perspective and shadows. ${requestsAllFingers(b,plan.panels)?'The author requests the crossing hand in front of the contact surface, with a readable thumb and four fingertips. Identify the foreground contour. On this breakout check fill fingertips from actual pixels: {digit: thumb|index|middle|ring|little, position:[x,y] in the receiving panel, contour: a distinct visible boundary at that tip}. Include only tips with independent visible endpoints. A knuckle, a crease, a nail without a separate tip contour and a finger hidden under another do not supply another endpoint. Use null if locations cannot be observed. Fail a visibly reversed overlap or visible masking that defeats the author’s complete-hand request.':''}`
+        : '';
+      return `breakout:P${b.panel} → P${b.into}: Trace ${b.part} from its source to what its tip actually touches. Locate ${b.contact} independently. If a separate hand or foot makes the scripted contact, describe both locations and the effect on the action. A natural shift in position is fine. If either is hidden report uncertain.${hand}`;
+    });
   return [sceneContinuity,...contactChecks,pageCompositionReviewContract(plan),pageCompositionBorderReview(plan)].filter(Boolean).join('\n');
 }
 
@@ -565,7 +618,7 @@ function pageCompositionBorderReview(plan) {
 }
 
 function pageCompositionReviewContract(plan) {
-  return `${pageCompositionRendering(plan)}\nThese authored effects are REQUIRED; optional-effect waivers do not apply. Return compositionChecks with one {id,status:pass|fail|uncertain,observed:concrete Japanese visual evidence,materialImpact:material|minor_variation|none|uncertain,impactReason:concrete visible effect on readability/story or creative hierarchy} for EACH of ${JSON.stringify(requiredCompositionChecks(plan))}. Observe actual artwork, not this metadata. Judge the whole page before local details: readable story, strong large/small contrast, one coherent dominant body. Foreground checks need a visibly dominant connected figure spanning the intended group of small frames; a small character contained in one box fails, while natural shifts in silhouette or overlap amount are allowed. Never demand exact coordinates or overlap percentages. Hero checks need the character/action's visible size and contrast with smaller neighboring frames, not merely a large empty background. Breakout checks need a visible connected silhouette crossing the assigned internal edge: describe which of the authored parts actually cross and which remain inside. A hair tip or one raised hand does not satisfy an authored whole head/shoulder crossing; assess the requested extent, never infer hidden connections. The crossing keeps its source panel's medium and body owner. For required breakouts and page foregrounds, locate any frame line or gutter visibly drawn over the crossing anatomy or clothing. Pass only if the covered line and gutter disappear behind the body and resume outside its contour. Describe the actual intersection and its impact; distinguish the panel edge from seams, hatching and ordinary crops. Slant checks need a visible diagonal FRAME edge distinct from an in-panel perspective line. Inset checks need an independently visible bordered small story beat inside the parent, read directly after it, with separate intact story and lettering; report the observed parent number. Treat natural shifts in angle, size and placement as minor when both scenes and their order read cleanly. Bleed checks need artwork reaching that actual canvas edge without white margin/outer frame, including through any title/footer zone on the specified edge. Authorized bleed is NOT an accidental page crop; missing faces, essential props, dialogue or a required title still fail their own checks; footer visibility follows the allowed overlap/occlusion policy. Report effect compliance separately from material impact. A missing required effect is repairable ONLY when the failed check also has materialImpact=material with concrete harm: missing dominant hierarchy, disconnected body, hidden speech/necessary action, or broken story flow. Harmless margin/bleed differences, a natural change of crossing body part or edge, and coherent overlap shifts remain minor_variation while their compliance status stays honest; do not fabricate harm from metadata or demand another paid edit. Optional unrequested effects may be absent without failure. Do not infer compliance from a layout ID.`;
+  return `${pageCompositionRendering(plan)}\nThese authored effects are REQUIRED; optional-effect waivers do not apply. Return compositionChecks with one {id,status:pass|fail|uncertain,observed:concrete Japanese visual evidence,materialImpact:material|minor_variation|none|uncertain,impactReason:concrete visible effect on readability/story or creative hierarchy} for EACH of ${JSON.stringify(requiredCompositionChecks(plan))}. Observe actual artwork, not this metadata. Judge the whole page before local details: readable story, strong large/small contrast, one coherent dominant body. Foreground checks need a visibly dominant connected figure spanning the intended group of small frames; a small character contained in one box fails, while natural shifts in silhouette or overlap amount are allowed. Never demand exact coordinates or overlap percentages. Hero checks need the character/action's visible size and contrast with smaller neighboring frames, not merely a large empty background. Breakout checks need a visible connected silhouette crossing the assigned internal edge: describe which of the authored parts actually cross and which remain inside. A hair tip or one raised hand does not satisfy an authored whole head/shoulder crossing; assess the requested extent, never infer hidden connections. The crossing keeps its source panel's medium and body owner. For required breakouts and page foregrounds, locate any frame line or gutter visibly drawn over the crossing anatomy or clothing. Pass only if the covered line and gutter disappear behind the body and resume outside its contour. Describe the actual intersection and its impact; distinguish the panel edge from seams, hatching and ordinary crops. Slant checks need a visible diagonal FRAME edge distinct from an in-panel perspective line. Inset checks need an independently visible bordered small story beat inside the parent, read directly after it, with separate intact story and lettering; report the observed parent number. Treat natural shifts in angle, size and placement as minor when both scenes and their order read cleanly. Bleed checks need artwork reaching that actual canvas edge without white margin/outer frame, including through any title/footer zone on the specified edge. Authorized bleed is NOT an accidental page crop; missing faces, essential props, dialogue or a required title still fail their own checks; footer visibility follows the allowed overlap/occlusion policy. Report effect compliance separately from material impact. A missing required effect is repairable when the failed check also has materialImpact=material with concrete harm. For an authored named body part crossing into its own inset, complete separation of the body and a continuously visible receiving border is a material omission of that action staging, even if both scenes remain legible. Record the visible gap and uninterrupted edge in the source and inset breakout observations. If a coherent version of the requested crossing is visible along a slightly different edge or amount, preserve it. Harmless margin/bleed differences, a natural change of crossing body part or edge, and coherent overlap shifts remain minor_variation while their compliance status stays honest; do not fabricate harm from metadata or demand another paid edit. Optional unrequested effects may be absent without failure. Do not infer compliance from a layout ID.`;
 }
 
 
@@ -617,9 +670,9 @@ export function experimentalLayout(count, layout=[4,8].includes(count)?'two_colu
 
 
 const BASE_SCENARIO_PAGE_COMPOSITION = `【ページ全体から設計する4〜8コマ】台詞を書く前に、一ページで最も大きく見せたい人物の表情・登場・動作と、小コマで伝える準備・発見・反応・オチを決める。通常入力でもページを支配する一人の大きな姿と小さな場面の明確な対比を設計する。人物が小さい均等な枠を並べ、最後に髪先だけを出す設計にしない。穏やかな笑顔や読書、食事の表情も大きな見せ場になる。大胆さを無関係な戦闘・事故・大げさな感情に置き換えない。元の物語、同一性、Camera、画風、台詞、読順を保持する。
-【主役と小コマを同時に配置】見せ場の動作・表情と、その前後を読む流れに合わせて人物の大きな全身や半身を置く。横へ伸びる動作や複数人の関係は幅のある大コマ、上下の動作や立ち姿は縦長、溜めからの解放は中段や下段の大きな領域など、物語から形と位置を選ぶ。大コマの位置も小コマの並びも毎回同じ型へ固定しない。横長の見せ場でも小コマとの明確な面積差を取り、身体や表情を大胆に大きく描く。一人の大きな身体を複数の小コマや溝の手前へ重ねてよい。重なる相手は一コマに限定しない。小コマの重要な人物・道具・台詞を隠さず、大きな人物の身体を各小コマへ別々に描き足さない。見せ場の後に小コマでオチを回収してよい。見せ場を枠へ縮めて押し込まず、周囲の枠と台詞の空間を先に設計する。外周へ接する主役や背景にはタチキリを合わせ、絵を実際の画布端まで続ける。下部ウォーターマークは絵の上・一部隠れ・切れを許容し、人物を縮める理由にしない。タイトルと物語の文字は読める位置に保つ。
+【主役と小コマを同時に配置】見せ場の動作・表情と、その前後を読む流れに合わせて人物の大きな全身や半身を置く。横へ伸びる動作や複数人の関係は幅のある大コマ、上下の動作や立ち姿は縦長、溜めからの解放は中段や下段の大きな領域など、物語から形と位置を選ぶ。大コマの位置も小コマの並びも毎回同じ型へ固定しない。横長の見せ場でも小コマとの明確な面積差を取り、身体や表情を大胆に大きく描く。一人の大きな身体を複数の小コマや溝の手前へ重ねてよい。重なる相手は一コマに限定しない。小コマの重要な人物・道具・台詞を隠さず、大きな人物の身体を各小コマへ別々に描き足さない。見せ場の後に小コマでオチを回収してよい。見せ場を枠へ縮めて押し込まず、周囲の枠と台詞の空間を先に設計する。踏み込み・跳躍・ひねりが山場なら、重心の移動が見える全身か大きな半身を先に置く。身体全体の勢いを見せる枠越えには、胴・肩・腰・脚など動作を運ぶ輪郭を使い、手先だけの越境で代用しない。外周へ接する主役や背景にはタチキリを合わせ、絵を実際の画布端まで続ける。下部ウォーターマークは絵の上・一部隠れ・切れを許容し、人物を縮める理由にしない。タイトルと物語の文字は読める位置に保つ。
 【形式】Scenario:直後、最初のコマ見出しより前に PageComposition: の1行JSONを置く。特定の配置を基本形にしない。必須キーは layout（通常は"free"）、frames（各コマの{x,y,w,h}の配列）、reason（今回の山場と読順を支える理由）、heroPanels（大きく見せるコマ番号の配列）、foregrounds、breakouts、bleed。foregroundsの要素は{panel,character,over,placement}、breakoutsの要素は{panel,part,into}、bleedの要素は{panel,edges}。番号・座標は数値で記す。heroPanelsには山場のコマ番号を必ず入れ、foregroundsかbreakoutsの少なくとも一方を具体的な要素で満たす。状況・reasonに「はみ出す」と書くだけで両配列を[]にしてはいけない。使用しない側と不要なbleedだけを[]にする（原文の明示制約によるrestraintReasonがある場合を除く）。配置・コマ比率・見せ場番号・重なる先は今回の物語から設計する。
-framesは漫画領域内の0〜1座標（x左、y上、w幅、h高さ）をコマ数だけ右→左、上→下の読順で指定する。主コマ同士の絵の領域は重ねない。斜め枠には任意のcorners:[[x,y],[x,y],[x,y],[x,y]]を足し、外接矩形の内側を0〜1として左上→右上→右下→左下の凸四角形を指定する。大ゴマの内側に独立した小コマを重ねる場合は、小コマのinsetOfに親コマの番号を指定し、親の枠内に四辺を収め、読順では親の直後に置く。複数の差し込みは右→左、上→下で並べる。差し込みの中へさらに差し込まない。差し込みの位置と縦横比は親コマの空きと小コマに映る形から選ぶ。左右・上中下を比較し、縦長・横長・正方形に近い枠を使い分ける。読順だけを理由に右側や右下の横長へ寄せない。親コマの顔、決めの動作、枠を越える身体、台詞を覆わず、明示された配置は保つ。人物の重なりはforegroundsで表す。縦長の大コマに小コマを沿わせる場合も、上下の広い大コマに小コマの段を組み合わせる場合も、場面の先後が自然に読める配置にする。細い溝・軽い斜辺・境界の自然な調整は描画時に許容し、数値一致は目的にしない。foregroundsの各要素は一人の連続した姿を表す。panelはその人物が演技する元コマ、characterは人物設定の正式名、overは重なる別コマ番号、placementは全身または大きな半身と受入余白を具体的に書く。元コマ内にも同じ身体を重ねて描く別の立ち絵ではない。元コマのCamera・描法・姿勢を一続きに保つ。受入コマの状況にはその場面自身の人物・行動だけを書く。前景の重なりを理由に同じ人物を新たな登場人物として列挙しない。別時点としてその人物が再登場する小コマは、その独立した動作を明記してよい。
+framesは漫画領域内の0〜1座標（x左、y上、w幅、h高さ）をコマ数だけ右→左、上→下の読順で指定する。主コマ同士の絵の領域は重ねない。斜め枠には任意のcorners:[[x,y],[x,y],[x,y],[x,y]]を足し、外接矩形の内側を0〜1として左上→右上→右下→左下の凸四角形を指定する。大ゴマの内側に独立した小コマを重ねる場合は、小コマのinsetOfに親コマの番号を指定し、親の枠内に四辺を収め、読順では親の直後に置く。複数の差し込みは右→左、上→下で並べる。差し込みの中へさらに差し込まない。差し込みの位置と縦横比は親コマの空きと小コマに映る形から選ぶ。左右・上中下を比較し、縦長・横長・正方形に近い枠を使い分ける。読順だけを理由に右側や右下の横長へ寄せない。親コマの顔、決めの動作、枠を越える身体、台詞を覆わず、明示された配置は保つ。人物の重なりはforegroundsで表す。縦長の大コマに小コマを沿わせる場合も、上下の広い大コマに小コマの段を組み合わせる場合も、場面の先後が自然に読める配置にする。細い溝・軽い斜辺・境界の自然な調整は描画時に許容し、数値一致は目的にしない。foregroundsの各要素は一人の連続した姿を表す。panelはその人物が演技する元コマ、characterは人物設定の正式名、overは重なる別コマ番号、placementは全身または大きな半身と受入余白を具体的に書く。元コマ内にも同じ身体を重ねて描く別の立ち絵ではない。元コマのCamera・描法・姿勢を一続きに保つ。受入コマの状況にはその場面自身の人物・行動だけを書く。前景の重なりを理由に同じ人物を新たな登場人物として列挙しない。別時点としてその人物が再登場する小コマは、その独立した動作を明記してよい。重なりの順は手前が元コマから続く身体、奥が受け側の枠線と絵。差し込みを受け側にする場合も、身体は枠線を手前から遮って差し込みの内側へ自然に続き、枠線は輪郭の外で再開する。前景に重なる情報は小コマ内の空きへ置く。
 【別の構図】ページ大の前景より一つの動作の枠越えが物語に適する場合はforegroundsを[]にして、breakouts:[{"panel":番号,"part":"人物名と頭・肩・腕など","into":辺を共有する隣接コマ番号}]を用いる。framesは溝を除いた設計座標なので、隣接する辺は同じ座標にする（矩形では上コマのy+h=下コマのy、または左コマのx+w=右コマのx。斜め枠では共有する直線の区間をページ座標で一致させる）。実際の白い溝は描画時に加える。角だけで接するコマや離れたコマへbreakoutsを指定しない。複数の小コマに一続きの人物を重ねる演出はforegroundsのover配列で表す。胸→首→頭、肩→腕→手、腰→膝→足の接続を元の画角で決め、元の身体を共有辺の近くに配置する。受け渡しは同時の接触か次の時点の所持かを区別し、別の時点まで手足を伸ばさない。見せゴマでは、動きや表情が強く伝わる手・足・頭や一続きの姿が枠外にも読めるよう、どの部位を出すかと受け側の余白を決める。身体の向きと遠近は元コマのCameraに合わせる。直立した全身の肩を下辺から出すなど、身体と共有辺が逆の配置は不可。受入側に同じ人物の肩越しや別ポーズを足して越境に見せかけない。頭・肩の指定を髪先や手だけで代用しない。ただし絵として自然な接続・強い見せ場・読みやすさが成立すれば位置や越境量の微差は許容する。
 既存配置も使える: ${JSON.stringify(Object.fromEntries(Object.entries(EXPERIMENTAL_LAYOUTS).filter(([id])=>id!=='strips')))}。既存IDならframesは不要。候補へ収めるために見せ場を縮めず、合わなければfreeを使う。heroPanelsは見せ場の番号。bleedは必要なコマと実際に接する外周のleft/right/top/bottomを指定し、不要なら[]。通常は大コマとforegroundsまたはbreakoutsを設計する。明示された均等配置・越境禁止・原文への忠実性と衝突するときだけ、具体的なrestraintReasonを記して抑える。未指定や静かな題材という理由だけで弱めない。制作メタデータや構図の説明を作中の台詞にしない。`;
 
