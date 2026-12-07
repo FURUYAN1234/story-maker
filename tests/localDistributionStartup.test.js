@@ -11,7 +11,9 @@ const appRoot = fileURLToPath(new URL('../', import.meta.url));
 test('distributed Windows launcher can start without a sibling manga checkout', () => {
   const { scripts } = JSON.parse(fs.readFileSync(path.join(appRoot, 'package.json'), 'utf8'));
   const launcher = fs.readFileSync(path.join(appRoot, 'start_Story_app.bat'), 'utf8');
-  assert.match(launcher, /^call npm run start:local -- --open --base \.\/\r?$/m);
+  assert.match(launcher, /scripts\\start-windows\.ps1/);
+  const setup = fs.readFileSync(path.join(appRoot, 'scripts/start-windows.ps1'), 'utf8');
+  assert.match(setup, /& \$node \$npm run start:local -- --open --base \.\//);
   assert.equal(scripts['start:local'], 'vite');
   assert.equal(scripts['prestart:local'], 'node scripts/check-nano-bundled-contract.mjs');
   assert.equal(scripts.predev, 'npm run check:nano-4koma-contract');

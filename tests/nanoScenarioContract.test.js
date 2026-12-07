@@ -11,6 +11,7 @@ import { Gt, yt } from '../src/providerClients.js';
 import { finalizeNanoScenarioOutput, isNanoScenarioComplete, hasNanoScenarioEnding, NANO_AUTOMATIC_STYLES } from '../src/nanoScenarioContract.js';
 import { hasEditorialModeFormat, evaluateBrushupCandidate } from '../src/editorialBrushupCandidate.js';
 
+import { buildEditorialBrushupPrompt, buildEditorialFormatRepairPrompt } from '../src/editorialBrushupRuntime.js';
 import { scenarioFixture } from '../scripts/fixtures/nanoScenarioFixture.mjs';
 
 test('generated Story output carries drawn edges and both foregrounds into manga and through editorial review',()=>{
@@ -205,8 +206,8 @@ test('partial Responses and streaming continuations are validated only after com
 test('the ordinary workflow keeps Topic and validates at the assembled output boundary', () => {
   const source = fs.readFileSync(new URL('../src/legacyMain.js', import.meta.url), 'utf8');
   assert.ok(source.includes('G.mode==="4koma_scenario"&&hasNanoScenarioEnding(da(oe).story||oe)'));
-  assert.ok(source.includes('ce=finalizeNanoScenarioOutput(G.mode,ce);const Ve=G.mode==="4koma_scenario"?[]:ce.split('));
-  assert.ok(source.includes('ce=re(ce),ce=finalizeNanoScenarioOutput(G.mode,ce)'));
+  assert.ok(source.includes('ce=finalizeNanoScenarioOutput(G.mode,ce,G);const Ve=G.mode==="4koma_scenario"?[]:ce.split('));
+  assert.ok(source.includes('ce=re(ce),ce=finalizeNanoScenarioOutput(G.mode,ce,G)'));
   assert.ok(source.includes('a.textContent=J.draft'));
   assert.equal(finalizeNanoScenarioOutput('novel', '通常の別形式'), '通常の別形式');
 });
@@ -219,4 +220,21 @@ test('the current Nano parser consumes Story format and rejects malformed scenar
   const server = await createServer({ root: defaultNanoRoot, configFile: false, envFile: false, appType: 'custom', logLevel: 'silent', server: { middlewareMode: true, watch: null } });
   try { assert.ok(await checkParserCompatibility(server) >= 7); }
   finally { await server.close(); }
+});
+
+test('Story authoring ties contact to the request while both revision paths preserve the original pose', () => {
+  const make = (breakout) => scenarioFixture().replace(/^PageComposition:.+$/m, 'PageComposition: '+JSON.stringify({
+    layout:'hero_top', heroPanels:[1], reason:'笑顔で手を振る。', breakouts:[breakout], bleed:[],
+  }));
+  const mode = '4koma_scenario';
+  const gesture = {panel:1, into:2, part:'係員の手'};
+  const brief = '隣のコマの手すりを握る。';
+  const contact = {...gesture, timing:'same_action', contact:'手すり', contactCue:brief};
+  assert.doesNotThrow(() => finalizeNanoScenarioOutput(mode, make(gesture), {supplement:'笑顔で手を振る。'}));
+  assert.throws(() => finalizeNanoScenarioOutput(mode, make(contact), {supplement:'笑顔で手を振る。'}), /contact/);
+  assert.doesNotThrow(() => finalizeNanoScenarioOutput(mode, make(contact), {supplement:brief}));
+  for (const build of [buildEditorialBrushupPrompt,buildEditorialFormatRepairPrompt]) {
+    assert.match(build({mode, text:make(gesture)}), /原稿にない隣のコマへの指差し・接触・受け渡しは足さない/);
+    assert.doesNotMatch(build({mode:'novel', text:'短編'}), /原稿にない隣のコマ/);
+  }
 });

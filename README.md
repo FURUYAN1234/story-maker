@@ -25,7 +25,7 @@ Standard input / output per million tokens: GPT-6 Luna $0.10 / $0.50, GPT-6.2 So
 
 [![Download the Windows local app ZIP / Windows用ローカルアプリZIPをダウンロード](docs/assets/local-download-banner.png)](https://github.com/FURUYAN1234/story-maker/archive/refs/heads/main.zip)
 
-**Local app ZIP / ローカルアプリZIP:** Download and extract the entire ZIP, then double-click `start_Story_app.bat` on Windows. Node.js / npm must be installed first. Internet access and the selected provider's API key are required for AI API features; API charges are separate. / ZIP全体をダウンロードしてすべて展開し、Windowsで `start_Story_app.bat` をダブルクリックします。Node.js / npm を事前に導入。AIのAPI機能にはインターネット接続と利用する事業者のAPIキーが必要で、API利用料金は別途かかります。
+**Local app ZIP / ローカルアプリZIP:** Download and extract the entire ZIP, then double-click `start_Story_app.bat` on Windows. The launcher prepares Node.js, npm and app dependencies on first launch. Keep it open until the app appears. Internet access and the selected provider's API key are required for AI API features; API charges are separate. / ZIP全体をダウンロードしてすべて展開し、Windowsで `start_Story_app.bat` をダブルクリックします。初回は同じバッチがNode.js・npmと必要な部品を自動で準備し、そのままアプリを開きます。AIのAPI機能にはインターネット接続と利用する事業者のAPIキーが必要で、API利用料金は別途かかります。
 
 
 Demo URL / デモサイト: [https://furuyan1234.github.io/story-maker/](https://furuyan1234.github.io/story-maker/)

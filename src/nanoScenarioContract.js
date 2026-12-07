@@ -153,11 +153,11 @@ export function hasNanoScenarioEnding(text = '') {
   return depth === 0;
 }
 
-export function getNanoScenarioIssue(text = '') {
+export function getNanoScenarioIssue(text = '', options) {
   const source = String(text).replace(/<thought>[\s\S]*?<\/thought>/gi, '').replace(/\r\n/g, '\n');
   const headers = [...source.matchAll(/^\[(\d+)コマ目(?:\s*[:：]\s*[^\]\n]+)?\][^\S\n]*$/gm)];
   if (headers.length < 4 || headers.length > 8 || headers.some((h, i) => Number(h[1]) !== i + 1)) return 'コマ見出しは4〜8コマ、1から最終番号まで順に各1回必要です';
-  try { assertGeneratedPageComposition(source, headers.length); } catch (error) { return error.message; }
+  try { assertGeneratedPageComposition(source, headers.length, options); } catch (error) { return error.message; }
   const preface = source.slice(0, headers[0].index);
   for (const label of ['Topic', 'Logline', 'Location', 'VisualEvidence', 'Outfit', 'Punchline', 'PanelCountReason']) {
     if (!new RegExp('^'+label+':[^\\S\\n]*\\S[^\\n]*$', 'm').test(preface)) return `${label}が未記入です`;
@@ -203,8 +203,8 @@ export function getNanoScenarioIssue(text = '') {
   return '';
 }
 
-export function assertNanoScenarioOutput(text) {
-  const issue = getNanoScenarioIssue(text);
+export function assertNanoScenarioOutput(text, options) {
+  const issue = getNanoScenarioIssue(text, options);
   if (issue) throw Object.assign(new Error(`STEP2シナリオ形式エラー: ${issue}`), { code: 'NANO_SCENARIO_INVALID', draft: text });
   return text;
 }
@@ -214,6 +214,13 @@ export function isNanoScenarioComplete(text) {
 }
 
 // The stable boundary is the assembled script, after all continuation chunks.
-export function finalizeNanoScenarioOutput(mode, text) {
-  return mode === '4koma_scenario' ? assertNanoScenarioOutput(normalizeGeneratedPageComposition(text)) : text;
+export function finalizeNanoScenarioOutput(mode, text, settings) {
+  if (mode !== '4koma_scenario') return text;
+  const sourceDirection = settings && [
+    settings.supplement, settings.theme, settings.worldview, settings.ending, settings.genre, settings.modeCustom,
+    ...(settings.characters || []).map(character => character.note),
+    ...(settings.universalAssets || []).filter(asset => asset.type === 'text' && asset.status !== 'error')
+      .map(asset => asset.content?.slice(0, 1500)),
+  ].filter(Boolean).join('\n');
+  return assertNanoScenarioOutput(normalizeGeneratedPageComposition(text), { sourceDirection });
 }

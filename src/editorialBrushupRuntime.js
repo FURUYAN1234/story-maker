@@ -17,6 +17,7 @@ import { getNanoScenarioIssue, getNanoScenarioPanelCount } from './nanoScenarioC
 import { assertGeneratedPageComposition, SCENARIO_PAGE_COMPOSITION } from './vendor/nanoMangaPageComposition.js';
 
 const EDITORIAL_BRUSHUP_TARGET_SCORE = 100;
+const MANGA_POSE_REVISION = '枠越えでは元の場面のポーズと手首の向きを保つ。原稿にない隣のコマへの指差し・接触・受け渡しは足さない。原稿に明記された一続きの演技は保持する。状況とCameraも同じ動作にそろえる。';
 
 export function buildEditorialBrushupPrompt({ text = '', review = {}, mode = '', modeLabel = '', rejectedCandidate = null } = {}) {
   const length = validateEditorialMinimumLength(text, mode);
@@ -52,6 +53,7 @@ export function buildEditorialBrushupPrompt({ text = '', review = {}, mode = '',
     '問題点を一つずつ本文上の変更へ対応させ、前回すでに改善した要素を壊さないでください。',
     highScoreGuidance,
     rejectedGuidance,
+    mode === '4koma_scenario' ? MANGA_POSE_REVISION : '',
     buildCognitiveRhythmEditorialGuidance({ mode }),
     buildStoryStructureGuidance({ mode, phase: 'repair' }),
     String(text || '').trim(),
@@ -96,6 +98,7 @@ export function buildEditorialFormatRepairPrompt({ text = '', mode = '', modeLab
     buildFinalOutputFormatCheck({ mode, modeLabel }),
     issue ? `【実検査で検出した不適合】${issue}` : '',
     isManga ? SCENARIO_PAGE_COMPOSITION : '',
+    isManga ? MANGA_POSE_REVISION : '',
     count >= 4 && count <= 8 ? `原稿の${count}コマを維持し、コマを追加・削除・統合しないでください。台詞・話者・順序・各コマの出来事を保持し、不正な配置や必須欄だけを修正してください。` : '',
     isManga ? '原稿で成立しているPageCompositionを保持してください。配置に不備がある場合は、主コマの実際の輪郭と読順を確認し、斜めの共有辺、insetOfによる親子の重なり、前景の順序を生かしてください。bleedは描画領域の外周と辺全体が一致する場合に指定します。' : '',
     length.min ? (length.ok
