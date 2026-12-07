@@ -1,6 +1,6 @@
-# Story Maker v5.6.1 / AI物語メーカー
+# Story Maker v5.6.2 / AI物語メーカー
 
-[Release notes / 更新内容](docs/releases/v5.6.1.md)
+[Release notes / 更新内容](docs/releases/v5.6.2.md)
 
 Manga scenarios with diagonal frames or inset panels use the manga v8.2.5 layout contract. Existing rectangular scenarios retain their dialogue and reading order. / 斜め枠と差し込み小コマを使う台本は漫画アプリv8.2.5の仕様です。既存の矩形台本は台詞と読順を保持します。[Compatibility / 互換性](docs/manga-compatibility.md)
 
@@ -25,7 +25,7 @@ Standard input / output per million tokens: GPT-6 Luna $0.10 / $0.50, GPT-6.2 So
 
 [![Download the Windows local app ZIP / Windows用ローカルアプリZIPをダウンロード](docs/assets/local-download-banner.png)](https://github.com/FURUYAN1234/story-maker/archive/refs/heads/main.zip)
 
-**Local app ZIP / ローカルアプリZIP:** Download and extract the entire ZIP, then double-click `start_Story_app.bat` on Windows. The launcher prepares Node.js, npm and app dependencies on first launch. Keep it open until the app appears. Internet access and the selected provider's API key are required for AI API features; API charges are separate. / ZIP全体をダウンロードしてすべて展開し、Windowsで `start_Story_app.bat` をダブルクリックします。初回は同じバッチがNode.js・npmと必要な部品を自動で準備し、そのままアプリを開きます。AIのAPI機能にはインターネット接続と利用する事業者のAPIキーが必要で、API利用料金は別途かかります。
+**Local app ZIP / ローカルアプリZIP:** Download and extract the entire ZIP, then double-click `start_Story_app.bat` on Windows. The launcher prepares Node.js, app dependencies and the MCP build on first launch. Keep it open until the app appears. Internet access and the selected provider's API key are required for AI API features; API charges are separate. / ZIP全体をダウンロードしてすべて展開し、Windowsで `start_Story_app.bat` をダブルクリックします。初回は同じバッチがNode.js・アプリの依存関係・MCP接続用のビルドを準備し、そのままアプリを開きます。AIのAPI機能にはインターネット接続と利用する事業者のAPIキーが必要で、API利用料金は別途かかります。
 
 
 Demo URL / デモサイト: [https://furuyan1234.github.io/story-maker/](https://furuyan1234.github.io/story-maker/)
@@ -525,9 +525,9 @@ Export files are local user actions. The repository should not receive generated
 
 ### Local Launch (Windows) / ローカルでの起動 (Windows)
 
-1. Install Node.js if it is not already available. / Node.js が未導入の場合はインストールします。
+1. Connect to the internet and extract the full source ZIP. / インターネットに接続し、ソースZIPをすべて展開します。
 2. Open this project folder. / このプロジェクトフォルダを開きます。
-3. Double-click `start_Story_app.bat`, or run the following commands: / `start_Story_app.bat` をダブルクリックするか、次のコマンドを実行します。
+3. Double-click `start_Story_app.bat`, or use the following commands for manual development with Node.js installed: / `start_Story_app.bat` をダブルクリックします。バッチは初回にNode.jsと本体・MCP用の依存関係を準備します。手動で開発する場合は、Node.jsを用意して次のコマンドを実行します。
 
 ```powershell
 npm ci
@@ -644,6 +644,13 @@ A trend-to-story planning tool that converts public Web/RSS signals into practic
 | AI Tracer Nazori-kun / AIトレーサー なぞり君 | Replay inking and original-color fills in a browser / ブラウザーでペン入れと元色の彩色を再生 | [Web app / 公開アプリ](https://furuyan1234.github.io/ai-tracer-nazori-kun/) · [GitHub](https://github.com/FURUYAN1234/ai-tracer-nazori-kun) · [Guide / 解説](https://note.com/happy_duck780/n/n75301de9493a) |
 
 ## Release History / 変更履歴
+
+### v5.6.2 (2026-12-07)
+
+On Windows, `start_Story_app.bat` prepares Node.js, app dependencies and the MCP build. Codex can use the same runtime via the Windows MCP guide. Manga script generation and revision keep the source pose for frame overlaps. Contact in a neighboring panel requires an explicit same-moment action in the brief.
+
+Windowsでは `start_Story_app.bat` がNode.js・アプリの依存関係・MCP接続用のビルドを準備します。CodexもMCP導入ガイドの登録例から同じ実行環境を利用できます。漫画台本の生成・改稿では、枠越えは元のポーズで表現し、隣のコマへの接触は原案に同じ瞬間の動作として明記された場合に使います。
+
 
 ### v5.4.5 (2026-10-27)
 
@@ -970,14 +977,12 @@ Emergency stop is red while AI work is active and disabled gray while idle, fini
 
 ## Local MCP / ローカルMCP
 
-Windows users can start/stop the service, check for a release, and stage an update from `Launch-MCP.cmd`. Open the local app and click **MCP接続** to pair from the application itself. / Windowsでは `Launch-MCP.cmd` からMCPの起動・停止、更新確認・適用を行えます。起動した画面の **MCP接続** でも接続できます。更新候補は公開Releaseが指すコミットのソースから別フォルダへビルドし、成功後に切替先を記録します。作業中の画面は保存後に停止してください。
+After starting `start_Story_app.bat`, Windows users can start/stop the service, check for a release, and stage an update from `Launch-MCP.cmd`. Open the local app and click **MCP接続** to pair from the application itself. / Windowsでは通常の `start_Story_app.bat` で初回準備が済んだら、`Launch-MCP.cmd` からMCPの起動・停止、更新確認・適用を行えます。起動した画面の **MCP接続** でも接続できます。更新候補は公開Releaseが指すコミットのソースから別フォルダへビルドし、成功後に切替先を記録します。作業中の画面は保存後に停止してください。
 
-The MCP server starts a build-verified copy on loopback port `45932`. Run `npm ci` to install both the app and MCP dependencies, then build before configuring Codex. The API key is entered in the application's normal browser UI and is not passed to MCP. / MCPサーバーはビルドを照合し、ローカルの `45932` 番で対象アプリを起動します。ソースを展開し、`npm ci` で本体とMCPの依存関係を入れ、ビルドしてからCodexに登録します。APIキーは通常のアプリ画面で入力します。
+The MCP server opens a verified local build on loopback port `45932`. Enter API keys in the app. / MCPは照合済みのビルドをローカルの `45932` 番で起動します。APIキーはアプリの画面で入力します。
 
 ```powershell
-npm ci
-npm run build
-codex mcp add story-maker -- node "C:\absolute\path\to\story-maker\Launch-Codex-MCP.mjs"
+codex mcp add story-maker -- powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "C:\path\to\story-maker\mcp\launcher.ps1" -Action Stdio
 ```
 
 Call `story_connection` and open its one-time URL in the same Codex chat's in-app browser. Wait for `MCP 接続済み`, then run `story_generate_manga_script` with a unique `requestId`. Read `story_job_get` until it returns a terminal state. Check the existing result before retrying an `unknown` job. / `story_connection` の一時URLを実行チャットの内蔵ブラウザーで開き、自動接続を確認します。ジョブは `story_job_get` で結果まで追跡してください。MCP接続をAI側で確立できない場合は、対象アプリの画面を示してユーザーに接続を依頼します。
