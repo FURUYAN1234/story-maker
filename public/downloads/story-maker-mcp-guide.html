@@ -13,8 +13,8 @@ p,li{max-width:47rem}pre{overflow:auto;padding:.9rem 1rem;background:Canvas;bord
 <h2>Windowsで起動する</h2>
 <ol><li>初回は、インターネットに接続してソースZIPをすべて展開し、<code>start_Story_app.bat</code> をダブルクリックします。バッチがNode.js・アプリの依存関係・MCP接続用のビルドを準備して、アプリを開きます。</li><li><code>Launch-MCP.cmd</code> を開き、「Start MCP and open the application」を選びます。ウィンドウを切り替えるときは、作業を保存してから停止してください。</li><li>画面の「MCP接続」から接続できます。Codexからは実行チャットの内蔵ブラウザーで <code>story_connection</code> が返す一時URLを開くと自動接続します。</li></ol>
 <h2>Codexに登録する</h2>
-<p>展開先の絶対パスを指定します。起動バッチで新版に切り替えた後も、この登録先から新しい管理版を選びます。</p>
-<pre><code>codex mcp add story-maker -- powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "C:\path\to\story-maker\mcp\launcher.ps1" -Action Stdio</code></pre>
+<p>通常の起動バッチで初回準備を終えたら、<code>Launch-MCP.cmd</code> を開き、「5) Register this app with Codex」を選びます。ランチャーがNode.jsの場所とアプリの場所を取得して登録します。管理版を更新した後も同じ登録を使えます。展開先のPowerShellでは次のコマンドでも登録できます。</p>
+<pre><code>.\Launch-MCP.cmd -Action RegisterCodex</code></pre>
 <p>通常のアプリ画面でAPIを接続し、<code>story_capabilities</code> の接続状態と <code>providerReady</code> を確認します。APIキーはチャットや設定ファイルの引数に入れません。</p>
 <h2>生成して次のアプリへ渡す</h2>
 <p><code>story_generate_manga_script</code> で開始し、<code>story_job_get</code> で完了と成果物を確認します。停止は <code>story_job_cancel</code> で依頼できます。</p>

@@ -37,8 +37,8 @@ function Assert-RuntimeChild([string]$Path, [string]$RuntimeRoot) {
 }
 
 function Get-LocalNode([string]$RuntimeRoot) {
-    $architecture = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
-    $arch = switch ($architecture) { 'ARM64' { 'arm64' } 'AMD64' { 'x64' } default { throw 'This launcher requires 64-bit Windows (x64 or ARM64).' } }
+    $architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+    $arch = switch ($architecture) { 'ARM64' { 'arm64' } 'X64' { 'x64' } default { throw 'This launcher requires 64-bit Windows (x64 or ARM64).' } }
     $name = "node-v$script:NodeVersion-win-$arch"
     $runtimeDir = Join-Path $RuntimeRoot $name
     $localNode = Join-Path $runtimeDir 'node.exe'
@@ -96,6 +96,12 @@ function Install-LockedDependencies([string]$Directory) {
         & $node $npm ci --no-audit --no-fund
         if ($LASTEXITCODE -ne 0) { throw "Dependency installation failed in $Directory." }
         Set-Content -LiteralPath $marker -Value $identity -Encoding ascii
+        if ($Directory -eq $root) {
+            # The root postinstall has just completed npm ci in mcp.
+            $mcpDirectory = Join-Path $root 'mcp'
+            $mcpHash = (Get-FileHash -LiteralPath (Join-Path $mcpDirectory 'package-lock.json') -Algorithm SHA256).Hash
+            Set-Content -LiteralPath (Join-Path $mcpDirectory 'node_modules/.furu-windows-install') -Value ($mcpHash + ':' + $nodeVersion) -Encoding ascii
+        }
     } finally { Pop-Location }
 }
 

@@ -981,9 +981,7 @@ After starting `start_Story_app.bat`, Windows users can start/stop the service, 
 
 The MCP server opens a verified local build on loopback port `45932`. Enter API keys in the app. / MCPは照合済みのビルドをローカルの `45932` 番で起動します。APIキーはアプリの画面で入力します。
 
-```powershell
-codex mcp add story-maker -- powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "C:\path\to\story-maker\mcp\launcher.ps1" -Action Stdio
-```
+In `Launch-MCP.cmd`, choose **5) Register this app with Codex** once. It registers the Node runtime and the app path automatically. / Codexと連携する場合は、`Launch-MCP.cmd` の **5) Register this app with Codex** を選びます。ランチャーがNode.jsとアプリの場所を自動で登録します。
 
 Call `story_connection` and open its one-time URL in the same Codex chat's in-app browser. Wait for `MCP 接続済み`, then run `story_generate_manga_script` with a unique `requestId`. Read `story_job_get` until it returns a terminal state. Check the existing result before retrying an `unknown` job. / `story_connection` の一時URLを実行チャットの内蔵ブラウザーで開き、自動接続を確認します。ジョブは `story_job_get` で結果まで追跡してください。MCP接続をAI側で確立できない場合は、対象アプリの画面を示してユーザーに接続を依頼します。
 
