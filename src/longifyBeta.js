@@ -37,6 +37,7 @@ import {
 const DEFAULT_MODEL = GEMINI_MODEL_VALUES[0];
 const DEFAULT_CHAPTER_COUNT = 6;
 const LONGIFY_BETA_PUBLIC_ENABLED = true;
+const OPENAI_CHAPTER_REASONING_TOKEN_ALLOWANCE = 4096;
 const LONGIFY_TARGET_UNIT_CHARS = 10000;
 const toLongifyTargetChars = units => units * LONGIFY_TARGET_UNIT_CHARS;
 export const LONGIFY_TARGET_POLICY = Object.freeze({
@@ -3341,6 +3342,7 @@ export async function runLongifyBeta({
     throw new Error('APIキーを保存してから実行してください。');
   }
   throwIfAborted(signal);
+  const usesOpenAi = providerFromApiKey(apiKey) === 'openai';
 
   const baseCallModel = callText || ((prompt, context = {}) => {
     return streamTextCall(apiKey, model, prompt, context);
@@ -3388,7 +3390,7 @@ export async function runLongifyBeta({
       disableGoogleSearch: true,
       maxTokens: 8192,
       // Responses counts reasoning tokens against the ledger's output limit.
-      maxOutputTokens: providerFromApiKey(apiKey) === 'openai' ? 16384 : 8192,
+      maxOutputTokens: usesOpenAi ? 16384 : 8192,
       timeoutMs: 180000,
       signal,
     },
@@ -3481,7 +3483,7 @@ export async function runLongifyBeta({
           temperature: runOptions.styleMode === 'intensify' ? 0.92 : 0.82,
           disableGoogleSearch: true,
           maxTokens: chapterOutputTokens,
-          maxOutputTokens: chapterOutputTokens,
+          maxOutputTokens: usesOpenAi ? chapterOutputTokens + OPENAI_CHAPTER_REASONING_TOKEN_ALLOWANCE : chapterOutputTokens,
           timeoutMs: 240000,
           signal,
         },

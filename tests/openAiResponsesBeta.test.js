@@ -312,6 +312,7 @@ for (const status of ['incomplete', 'completed']) {
   globalThis.fetch = async (url, init) => {
     requests.push(JSON.parse(init.body));
     assert.match(String(url), /\/v1\/responses$/);
+    if (requests.length === 2) controller.abort();
     return Response.json({
       status,
       incomplete_details: status === 'incomplete' ? { reason: 'max_output_tokens' } : null,
@@ -326,18 +327,19 @@ for (const status of ['incomplete', 'completed']) {
       onStage(event) {
         if (event.phase === 'chapter') {
           enteredChapter = true;
-          controller.abort();
         }
       },
     });
     if (status === 'incomplete') {
       await assert.rejects(run, /OpenAI Responses: incomplete \(max_output_tokens\)/);
       assert.equal(enteredChapter, false, 'an incomplete ledger must not start the next chapter');
+      assert.equal(requests.length, 1);
     } else {
       await assert.rejects(run);
       assert.equal(enteredChapter, true, 'a completed ledger reaches the chapter generator');
+      assert.equal(requests.length, 2);
+      assert.equal(requests[1].max_output_tokens, 7855);
     }
-    assert.equal(requests.length, 1);
     assert.equal(requests[0].model, 'gpt-6-luna');
     assert.equal(requests[0].max_output_tokens, 16384);
   } finally {
