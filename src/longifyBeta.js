@@ -3387,7 +3387,8 @@ export async function runLongifyBeta({
       temperature: 0.45,
       disableGoogleSearch: true,
       maxTokens: 8192,
-      maxOutputTokens: 8192,
+      // Responses counts reasoning tokens against the ledger's output limit.
+      maxOutputTokens: providerFromApiKey(apiKey) === 'openai' ? 16384 : 8192,
       timeoutMs: 180000,
       signal,
     },

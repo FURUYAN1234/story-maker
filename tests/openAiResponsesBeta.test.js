@@ -339,6 +339,7 @@ for (const status of ['incomplete', 'completed']) {
     }
     assert.equal(requests.length, 1);
     assert.equal(requests[0].model, 'gpt-6-luna');
+    assert.equal(requests[0].max_output_tokens, 16384);
   } finally {
     globalThis.fetch = originalFetch;
   }
