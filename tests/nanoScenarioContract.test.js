@@ -13,6 +13,19 @@ import { hasEditorialModeFormat, evaluateBrushupCandidate } from '../src/editori
 
 import { buildEditorialBrushupPrompt, buildEditorialFormatRepairPrompt } from '../src/editorialBrushupRuntime.js';
 import { scenarioFixture } from '../scripts/fixtures/nanoScenarioFixture.mjs';
+import { orderPageFrames } from '../src/vendor/nanoMangaPageComposition.js';
+
+test('inset overhang is accepted only for explicitly enabled visual observations', () => {
+  const parent = { x: .1, y: .1, w: .6, h: .6 };
+  const inset = { x: .09, y: .2, w: .2, h: .2, insetOf: 1 };
+  const visual = { observed: true, allowInsetOverhang: true };
+  assert.deepEqual(orderPageFrames([parent, { ...inset, x: .12 }]), [0, 1]);
+  assert.throws(() => orderPageFrames([parent, inset]), /insetOf/u);
+  assert.throws(() => orderPageFrames([parent, inset], { observed: true }), /insetOf/u);
+  assert.throws(() => orderPageFrames([parent, inset], { allowInsetOverhang: true }), /insetOf/u);
+  assert.deepEqual(orderPageFrames([parent, inset], visual), [0, 1]);
+  assert.throws(() => orderPageFrames([parent, { ...inset, x: .05 }], visual), /insetOf/u);
+});
 
 test('generated Story output carries drawn edges and both foregrounds into manga and through editorial review',()=>{
   const base=scenarioFixture();
