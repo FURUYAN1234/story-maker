@@ -13,6 +13,7 @@ import {
   shouldSkipQualityPrompt,
 } from './modeContracts.js';
 import { cleanOutputForPublicMode } from './outputCleanup.js';
+import { DEFAULT_OPENAI_MODEL_ID, openAIChatOptions } from './openAiModelCatalog.js';
 
 const OPENAI_SYSTEM_MARKER = '[SMK_OPENAI_PUBLIC_MODE_SYSTEM_V500]';
 
@@ -785,8 +786,12 @@ async function rewriteShortOpenAiText(originalFetch, init, body, mode, draft, re
   const target = MODE_REWRITE_TARGETS[mode] || `${MODE_STRICT_MIN_CHARS[mode]}字以上`;
   const cleanDraft = stripPrematureEnding(draft)
     || '（初稿は内部メモまたは思考タグだけだったため破棄済み。上の入力条件から完成稿を新規作成してください。）';
+  const model = body.model || DEFAULT_OPENAI_MODEL_ID;
+  const maxTokens = Math.max(Number(body.max_tokens || body.max_completion_tokens || 0), 12000);
+  const chatOptions = openAIChatOptions(model, maxTokens);
+  if ('temperature' in chatOptions) chatOptions.temperature = 0.95;
   const rewriteBody = {
-    model: body.model || 'gpt-4.1',
+    model,
     messages: [
       {
         role: 'system',
@@ -814,8 +819,7 @@ async function rewriteShortOpenAiText(originalFetch, init, body, mode, draft, re
         ].join('\n'),
       },
     ],
-    temperature: 0.95,
-    max_tokens: Math.max(Number(body.max_tokens || body.max_completion_tokens || 0), 12000),
+    ...chatOptions,
     stream: false,
     response_format: body.response_format,
   };

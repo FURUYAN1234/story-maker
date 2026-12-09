@@ -1,4 +1,5 @@
 ﻿import assert from 'node:assert/strict';
+import { DEFAULT_OPENAI_MODEL_ID } from '../src/openAiModelCatalog.js';
 
 const loopParagraphs = `
 繧｢繧ｫ繝ｪ縺ｯ縲・ｧ・燕縺ｫ蟆上＆縺ｪ蝟ｫ闌ｶ蠎励ｒ髢九＞縺溘ょｽｼ螂ｳ縺ｮ蠎励・逕ｺ縺ｮ莠ｺ縲・↓諢帙＆繧後∫曝縺・ｦ吶ｊ縺ｨ隨鷹｡斐〒貅縺｡縺ｦ縺・◆縲ゅい繧ｫ繝ｪ縺ｯ蠢・°繧牙ｹｸ縺帙ｒ諢溘§縺ｦ縺・◆縲・
@@ -86,7 +87,6 @@ const response = await window.fetch('https://api.openai.com/v1/chat/completions'
   method: 'POST',
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify({
-    model: 'gpt-4.1',
     stream: true,
     messages: [{ role: 'user', content: 'mode: medium\nWrite a medium story.' }],
   }),
@@ -95,7 +95,11 @@ const streamed = await response.text();
 
 assert.ok(calls.length >= 2, 'expected initial stream request plus rewrite request');
 assert.equal(calls[0].body.stream, true);
-assert.equal(calls.some(call => call.body.stream === false), true, 'expected semantic loop to trigger rewrite request');
+const defaultRewrite = calls.find(call => call.body.stream === false)?.body;
+assert.equal(defaultRewrite?.model, DEFAULT_OPENAI_MODEL_ID, 'expected omitted model to use the catalog default');
+assert.ok(defaultRewrite.max_completion_tokens >= 12000);
+assert.equal(Object.hasOwn(defaultRewrite, 'max_tokens'), false);
+assert.equal(Object.hasOwn(defaultRewrite, 'temperature'), false);
 assert.match(streamed, /REWRITTEN_START/);
 assert.match(streamed, /【完】/, 'expected synthetic stream to include the internal completion marker');
 assert.match(streamed, /data: \[DONE\]/, 'expected OpenAI synthetic stream to close with DONE');
@@ -107,13 +111,14 @@ const shortResponse = await window.fetch('https://api.openai.com/v1/chat/complet
   method: 'POST',
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify({
-    model: 'gpt-4.1',
+    model: 'gpt-6.2-sol',
     stream: true,
     messages: [{ role: 'user', content: 'mode: medium\nWrite a medium story.' }],
   }),
 });
 const shortStreamed = await shortResponse.text();
 assert.ok(calls.filter(call => call.body.stream === false).length >= 3, 'expected three rewrite attempts before falling back to continuation');
+assert.ok(calls.filter(call => call.body.stream === false).every(call => call.body.model === 'gpt-6.2-sol'));
 assert.match(shortStreamed, /TOO_SHORT_START/);
 assert.match(shortStreamed, /【完】/, 'under-length synthetic stream must still stop legacy continuation');
 assert.doesNotMatch(document.documentElement.dataset.smkQualityRewrite, /^medium:\d+$/);

@@ -1,6 +1,7 @@
 import { setInternalAiStopState } from './internalAiStopControls.js';
 import { yt } from './providerClients.js';
 import { GEMINI_MODEL_VALUES } from './data.js';
+import { DEFAULT_OPENAI_MODEL_ID } from './openAiModelCatalog.js';
 import {
   buildProgressHeartbeatText,
   createProgressHeartbeat,
@@ -440,7 +441,7 @@ function readRuntimeApiKey() {
 function readSelectedModel(apiKey) {
   const explicit = document.getElementById('model-select')?.value;
   if (explicit) return explicit;
-  return providerFromApiKey(apiKey) === 'openai' ? 'gpt-4.1' : DEFAULT_MODEL;
+  return providerFromApiKey(apiKey) === 'openai' ? DEFAULT_OPENAI_MODEL_ID : DEFAULT_MODEL;
 }
 
 export function normalizeLongifySeed(text) {

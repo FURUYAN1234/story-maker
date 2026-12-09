@@ -1,5 +1,6 @@
 import { callGenerativeAI } from '../api.js';
 import { GEMINI_MODELS } from '../data.js';
+import { DEFAULT_OPENAI_MODEL_ID } from '../openAiModelCatalog.js';
 
 export async function callLongNovelProvider({
   provider,
@@ -15,7 +16,7 @@ export async function callLongNovelProvider({
     throw new Error(`${provider || 'provider'} API key is missing`);
   }
   const initialModel = provider === 'openai'
-    ? 'gpt-4.1'
+    ? DEFAULT_OPENAI_MODEL_ID
     : GEMINI_MODELS[0]?.value || 'gemini-3.8-flash';
   return callGenerativeAI(apiKey, initialModel, prompt, onFallback, {
     temperature: temperature ?? (provider === 'gemini' ? 0.92 : 0.86),
