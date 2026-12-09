@@ -3303,7 +3303,7 @@ async function streamTextCall(apiKey, model, prompt, context = {}) {
     {
       ...(context.options || {}),
       openAiResponsesBetaAllowed: true,
-      requireCompletedOpenAiResponse: true,
+      requireCompletedOpenAiResponse: context.stage === 'ledger',
     }
   );
   return {
