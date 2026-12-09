@@ -3300,7 +3300,11 @@ async function streamTextCall(apiKey, model, prompt, context = {}) {
       }
     },
     context.onFallback,
-    { ...(context.options || {}), openAiResponsesBetaAllowed: true }
+    {
+      ...(context.options || {}),
+      openAiResponsesBetaAllowed: true,
+      requireCompletedOpenAiResponse: true,
+    }
   );
   return {
     text,

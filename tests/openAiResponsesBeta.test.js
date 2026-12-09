@@ -10,6 +10,7 @@ import {
   setSelectedOpenAIModelId,
 } from '../src/openAiModelCatalog.js';
 import { Gt, yt } from '../src/providerClients.js';
+import { runLongifyBeta } from '../src/longifyBeta.js';
 
 function fakeRuntime(search) {
   return {
@@ -293,6 +294,54 @@ try {
   ]);
 } finally {
   globalThis.fetch = originalFetch;
+}
+
+const ledgerSeed = [
+  '灯台の手紙',
+  '夜明け前、郵便局員の澪は港の古いポストから差出人の書いていない封筒を見つけた。宛先は今日で閉じる灯台だった。',
+  '町の人に灯台の鍵を返すように頼まれた澪は、海沿いの坂を登った。門の前で待っていた父の友人は、封筒を台所で開けてほしいと頼んだ。',
+  '中には港で働いていた人々の名前と、手紙を受け取った場所の地図が入っていた。一番古い印の横に、父の筆跡で澪の名前が書いてあった。',
+  '澪は手紙を窓際に置いて、同じ場所に便箋を添えた。次に来た人が続きを書けるよう、昼に展示室へ地図を届けることを約束した。',
+  '翌朝になると、灯台の下に新しい郵便受けが設けられた。父の友人が最初の手紙を投函し、澪はその音を聞いてから仕事へ向かった。',
+].join('\n\n');
+
+for (const status of ['incomplete', 'completed']) {
+  const controller = new AbortController();
+  let enteredChapter = false;
+  const requests = [];
+  globalThis.fetch = async (url, init) => {
+    requests.push(JSON.parse(init.body));
+    assert.match(String(url), /\/v1\/responses$/);
+    return Response.json({
+      status,
+      incomplete_details: status === 'incomplete' ? { reason: 'max_output_tokens' } : null,
+      output_text: '人物と結末の条件を含む台帳。',
+    });
+  };
+  try {
+    const run = runLongifyBeta({
+      storyText: ledgerSeed,
+      apiKey: 'sk-unit-test-key-000000000000',
+      signal: controller.signal,
+      onStage(event) {
+        if (event.phase === 'chapter') {
+          enteredChapter = true;
+          controller.abort();
+        }
+      },
+    });
+    if (status === 'incomplete') {
+      await assert.rejects(run, /OpenAI Responses: incomplete \(max_output_tokens\)/);
+      assert.equal(enteredChapter, false, 'an incomplete ledger must not start the next chapter');
+    } else {
+      await assert.rejects(run);
+      assert.equal(enteredChapter, true, 'a completed ledger reaches the chapter generator');
+    }
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].model, 'gpt-6-luna');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 }
 
 console.log('openAiResponsesBeta tests passed');

@@ -368,6 +368,12 @@ async function maybeStreamOpenAiResponsesBeta(apiKey, prompt, onChunk, onFallbac
         console.info(`[OpenAI Responses beta] completed stream model: ${model}, chars: ${streamState.emittedChars}`);
       } else {
         const payload = await requestOpenAiResponses(apiKey, model, prompt, options, false, response => response.json());
+        if (options.requireCompletedOpenAiResponse && payload?.status !== 'completed') {
+          const status = payload?.status === 'incomplete' ? 'incomplete' : 'not completed';
+          const reason = payload?.incomplete_details?.reason;
+          const detail = ['max_output_tokens', 'content_filter'].includes(reason) ? ' (' + reason + ')' : '';
+          throw Object.assign(new Error('OpenAI Responses: ' + status + detail), { terminal: true });
+        }
         const text = extractOpenAiResponsesText(payload);
         if (!text) {
           throw new Error('Empty Responses API output');
@@ -379,6 +385,7 @@ async function maybeStreamOpenAiResponsesBeta(apiKey, prompt, onChunk, onFallbac
       return { usedModel: `${model} (Responses beta)` };
     } catch (error) {
       throwIfExternalAbort(options);
+      if (error?.terminal) throw error;
       console.warn(`Responses beta model ${model} ${useStreaming ? 'stream ' : ''}failed:`, error.message);
       continue;
     }
