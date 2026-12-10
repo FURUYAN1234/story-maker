@@ -1,27 +1,73 @@
 {
   "schemaVersion": 2,
-  "mangaVersion": "8.5.7",
-  "mangaCommit": "318a9ffd5fd748cd7278a97f83acb00797355a6d",
+  "mangaVersion": "8.5.8",
+  "mangaCommit": "0f33977f6fc578a0012c98bd270450db93944c9f",
   "reviewedWorkingTree": false,
-  "scope": "Standalone manga script generation can choose among valid candidate layouts while retaining the original scene and dialogue. Story Maker hands off the same supported fields for four to eight panels. The shared parser recognizes named actors outside the frame without suppressing a separate visible action or spoken line.",
+  "scope": "Candidate review of the default non-grid layout shared by Manga and Story Maker. Keep authored geometry, speech and camera, and reject repeated horizontal tiers even with unequal panel widths.",
   "files": {
     "docs/scenario_spec.md": "829a90d8e67ebfd0cf8ab46a59ebfe29738e33138a884b74511a6a28b9de38b4",
     "src/lib/scenario-provider.js": "7b3f87681522d9aadea9a00c2e8891be8f8f71c7cab2a5da4a3d74c370dfe0c4",
     "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
-    "src/lib/panel-utils.js": "f158c0c8d5c78296bad2e3d490addae360b6b6887ceb559cb1262e3f90aceafc",
+    "src/lib/panel-utils.js": "d194c114f81d5b242bc79dbdddf99ac732492ed7c95759343296a9c87ad6da66",
     "src/lib/bubble-text.js": "709668feef8547bacea0353f9904c83e83643c81053281984e40836ec94462b2",
-    "src/lib/manga-page-composition.js": "99eefb146c2afd6599f48e211de0695be74ed99641d31f35d061da5437ae3b13",
+    "src/lib/manga-page-composition.js": "d5fafb7797c04033556d0f61255d17804f9ec31df77188e8c68c05d14e340822",
     "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
     "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
     "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
     "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709"
   },
-  "freeLayoutPromptSha256": "0bab3af76fce0bb50dc6a3fa60c31a7e1e886136928cc8128ee4a56871075442",
+  "freeLayoutPromptSha256": "5bb6bc118195b01655551160665b90fffb77a8234a8bc67ef5817511dddcc230",
   "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
   "ruleSha256": {
     "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "0b23444f281c920c845f3d050681718addf7101cd20fc54e5f3252e077b7b34c"
   },
   "previousReleases": [
+    {
+      "schemaVersion": 2,
+      "mangaVersion": "8.5.7",
+      "mangaCommit": "318a9ffd5fd748cd7278a97f83acb00797355a6d",
+      "reviewedWorkingTree": false,
+      "scope": "Standalone manga script generation can choose among valid candidate layouts while retaining the original scene and dialogue. Story Maker hands off the same supported fields for four to eight panels. The shared parser recognizes named actors outside the frame without suppressing a separate visible action or spoken line.",
+      "files": {
+        "docs/scenario_spec.md": "829a90d8e67ebfd0cf8ab46a59ebfe29738e33138a884b74511a6a28b9de38b4",
+        "src/lib/scenario-provider.js": "7b3f87681522d9aadea9a00c2e8891be8f8f71c7cab2a5da4a3d74c370dfe0c4",
+        "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
+        "src/lib/panel-utils.js": "f158c0c8d5c78296bad2e3d490addae360b6b6887ceb559cb1262e3f90aceafc",
+        "src/lib/bubble-text.js": "709668feef8547bacea0353f9904c83e83643c81053281984e40836ec94462b2",
+        "src/lib/manga-page-composition.js": "99eefb146c2afd6599f48e211de0695be74ed99641d31f35d061da5437ae3b13",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
+        "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709"
+      },
+      "freeLayoutPromptSha256": "0bab3af76fce0bb50dc6a3fa60c31a7e1e886136928cc8128ee4a56871075442",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "0b23444f281c920c845f3d050681718addf7101cd20fc54e5f3252e077b7b34c"
+      },
+      "legacy": {
+        "mangaVersion": "8.2.4",
+        "mangaCommit": "fbec9c40e90b0f23c3099d139a0699207cd95cbf",
+        "mangaTag": "v8.2.4",
+        "files": {
+          "docs/scenario_spec.md": "54ad618a7f093f397508767e13ab8dd98d7ef9ac6062d3f30781ebaeee21e89c",
+          "src/lib/scenario-provider.js": "3015887d967cd352aaa2b6ea1991f19fcb960e44c8a4d8a795276383304d75e5",
+          "src/lib/scenario-validation.js": "50de5649e56aeddf16e37fc1aad1a1fea170c923b8d2b3b94129d0389f693c62",
+          "src/lib/panel-utils.js": "cb2ba374b69a7e18af88ab20e501722b97a2ab7d4cc70cd32fbb4560270e941d",
+          "src/lib/bubble-text.js": "28006a79f28f7d05718f47cfbb187e0fe620da7d3f743548de26e9163a654e40",
+          "src/lib/manga-page-composition.js": "24009509a3bfc8cba2eb01cface86f269c79e41d10970c094f294d8e1878e372",
+          "src/lib/story-structure.js": "aa4830a5986817fa177fec7308bb84182ee29539cfb33b1950e06e9292cc77c5",
+          "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+          "src/lib/reference-assets.js": "80a19b09ecd53108eb703493afdc65b71884c79add3fccc0b3c70a9338ebac2e",
+          "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c"
+        },
+        "freeLayoutPromptSha256": "b7a0b9518687d7462e78ea5faf69086b94793d30d873f6a53dc072202afa4100",
+        "step2ContractSha256": "7488550e38d8009de1156f9232fad02df1261ddd1b3fca35acadd356420524b1",
+        "ruleSha256": {
+          "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "fec79b46f7dd5da796dfff1b00f194d338e8ed6dc9a019e377e5589820a9e612"
+        }
+      }
+    },
     {
       "schemaVersion": 2,
       "mangaVersion": "8.5.6",

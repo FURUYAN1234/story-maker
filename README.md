@@ -1,12 +1,12 @@
-# Story Maker v5.6.4 / AI物語メーカー
+# Story Maker v5.6.5 / AI物語メーカー
 
-[Release notes / 更新内容](docs/releases/v5.6.4.md)
+[Release notes / 更新内容](docs/releases/v5.6.5.md)
 
 Manga scenarios with diagonal frames or inset panels use the manga v8.2.5 layout contract. Existing rectangular scenarios retain their dialogue and reading order. / 斜め枠と差し込み小コマを使う台本は漫画アプリv8.2.5の仕様です。既存の矩形台本は台詞と読順を保持します。[Compatibility / 互換性](docs/manga-compatibility.md)
 
 Manga scripts for Super FURU AI 4-koma System v8.2.7 can assign a curved or open border to a panel edge and order foreground figures from distinct panels. The brush-up compares the revised layout with the saved reading order before accepting it. Transfer the page script to STEP2 and the character material to STEP1. / 漫画アプリv8.2.7向けの台本では枠の辺に曲線・開放を指定し、別のコマから出る前景の重なり順を決められます。改稿後は保存済みのコマ順と配置を照合します。台本はSTEP2へ、人物資料はSTEP1へ渡してください。
 
-Story Maker v5.6.4 uses GPT-6 Luna for the default OpenAI long-form and automatic rewrite routes and supports manga script handoff to Super FURU AI 4-koma System v8.5.7. / Story Maker v5.6.4はOpenAIの既定で長編執筆と自動改稿にGPT-6 Lunaを使い、Super FURU AI 4-koma System v8.5.7への台本の受け渡しに対応します。
+Story Maker v5.6.5 uses GPT-6 Luna for the default OpenAI long-form and automatic rewrite routes and supports manga script handoff to Super FURU AI 4-koma System v8.5.8. / Story Maker v5.6.5はOpenAIの既定で長編執筆と自動改稿にGPT-6 Lunaを使い、Super FURU AI 4-koma System v8.5.8への台本の受け渡しに対応します。
 
 Story Maker v5.6.1 updates the Windows MCP dependency and keeps the v8.4.2 compatibility check running in CI. / Story Maker v5.6.1はWindows版MCPの依存パッケージを更新し、CIでv8.4.2との互換性検査を継続できるようにしました。
 
@@ -646,6 +646,10 @@ A trend-to-story planning tool that converts public Web/RSS signals into practic
 | AI Tracer Nazori-kun / AIトレーサー なぞり君 | Replay inking and original-color fills in a browser / ブラウザーでペン入れと元色の彩色を再生 | [Web app / 公開アプリ](https://furuyan1234.github.io/ai-tracer-nazori-kun/) · [GitHub](https://github.com/FURUYAN1234/ai-tracer-nazori-kun) · [Guide / 解説](https://note.com/happy_duck780/n/n75301de9493a) |
 
 ## Release History / 変更履歴
+
+### v5.6.5 (2026-12-10)
+
+- Synchronized page composition handoff with Super FURU AI 4-koma System v8.5.8. Scripts retain the composition and action of each panel when the page uses diagonal borders or panel breakouts. / 漫画アプリ v8.5.8 とコマ構成の受け渡しを同期。斜め境界や枠を越える演出があっても、各コマの構図と演技を台本に保持します。
 
 ### v5.6.4 (2026-12-10)
 

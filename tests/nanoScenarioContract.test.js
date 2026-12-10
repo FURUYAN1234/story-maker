@@ -13,7 +13,7 @@ import { hasEditorialModeFormat, evaluateBrushupCandidate } from '../src/editori
 
 import { buildEditorialBrushupPrompt, buildEditorialFormatRepairPrompt } from '../src/editorialBrushupRuntime.js';
 import { scenarioFixture } from '../scripts/fixtures/nanoScenarioFixture.mjs';
-import { orderPageFrames } from '../src/vendor/nanoMangaPageComposition.js';
+import { experimentalLayout, orderPageFrames } from '../src/vendor/nanoMangaPageComposition.js';
 
 test('inset overhang is accepted only for explicitly enabled visual observations', () => {
   const parent = { x: .1, y: .1, w: .6, h: .6 };
@@ -236,8 +236,10 @@ test('the current Nano parser consumes Story format and rejects malformed scenar
 });
 
 test('Story authoring ties contact to the request while both revision paths preserve the original pose', () => {
+  const frames = experimentalLayout(4, 'hero_top');
+  frames[0] = {...frames[0], corners:[[0,0],[1,.2],[1,1],[0,1]]};
   const make = (breakout) => scenarioFixture().replace(/^PageComposition:.+$/m, 'PageComposition: '+JSON.stringify({
-    layout:'hero_top', heroPanels:[1], reason:'笑顔で手を振る。', breakouts:[breakout], bleed:[],
+    layout:'free', frames, heroPanels:[1], reason:'笑顔で手を振る。', breakouts:[breakout], bleed:[],
   }));
   const mode = '4koma_scenario';
   const gesture = {panel:1, into:2, part:'係員の手'};
