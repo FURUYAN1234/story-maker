@@ -1,14 +1,14 @@
 {
   "schemaVersion": 2,
-  "mangaVersion": "8.5.8",
-  "mangaCommit": "0f33977f6fc578a0012c98bd270450db93944c9f",
+  "mangaVersion": "8.5.9",
+  "mangaCommit": "78cd51fdf3722ae41d676a69dc995a63499ec793",
   "reviewedWorkingTree": false,
-  "scope": "Candidate review of the default non-grid layout shared by Manga and Story Maker. Keep authored geometry, speech and camera, and reject repeated horizontal tiers even with unequal panel widths.",
+  "scope": "Reviewed the STEP3 silent guest resolution for a shortened role after a scene label and age-qualified subjects. Story Maker continues to provide the same speaker, dialogue and action fields. The panel layout and script grammar are unchanged.",
   "files": {
     "docs/scenario_spec.md": "829a90d8e67ebfd0cf8ab46a59ebfe29738e33138a884b74511a6a28b9de38b4",
     "src/lib/scenario-provider.js": "7b3f87681522d9aadea9a00c2e8891be8f8f71c7cab2a5da4a3d74c370dfe0c4",
     "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
-    "src/lib/panel-utils.js": "d194c114f81d5b242bc79dbdddf99ac732492ed7c95759343296a9c87ad6da66",
+    "src/lib/panel-utils.js": "c4473695c95c2a25da98e6f75cd173140cb515b82518920dbe7677aa665c0359",
     "src/lib/bubble-text.js": "709668feef8547bacea0353f9904c83e83643c81053281984e40836ec94462b2",
     "src/lib/manga-page-composition.js": "d5fafb7797c04033556d0f61255d17804f9ec31df77188e8c68c05d14e340822",
     "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
@@ -22,6 +22,30 @@
     "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "0b23444f281c920c845f3d050681718addf7101cd20fc54e5f3252e077b7b34c"
   },
   "previousReleases": [
+    {
+      "schemaVersion": 2,
+      "mangaVersion": "8.5.8",
+      "mangaCommit": "0f33977f6fc578a0012c98bd270450db93944c9f",
+      "reviewedWorkingTree": false,
+      "scope": "Candidate review of the default non-grid layout shared by Manga and Story Maker. Keep authored geometry, speech and camera, and reject repeated horizontal tiers even with unequal panel widths.",
+      "files": {
+        "docs/scenario_spec.md": "829a90d8e67ebfd0cf8ab46a59ebfe29738e33138a884b74511a6a28b9de38b4",
+        "src/lib/scenario-provider.js": "7b3f87681522d9aadea9a00c2e8891be8f8f71c7cab2a5da4a3d74c370dfe0c4",
+        "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
+        "src/lib/panel-utils.js": "d194c114f81d5b242bc79dbdddf99ac732492ed7c95759343296a9c87ad6da66",
+        "src/lib/bubble-text.js": "709668feef8547bacea0353f9904c83e83643c81053281984e40836ec94462b2",
+        "src/lib/manga-page-composition.js": "d5fafb7797c04033556d0f61255d17804f9ec31df77188e8c68c05d14e340822",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
+        "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709"
+      },
+      "freeLayoutPromptSha256": "5bb6bc118195b01655551160665b90fffb77a8234a8bc67ef5817511dddcc230",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "0b23444f281c920c845f3d050681718addf7101cd20fc54e5f3252e077b7b34c"
+      }
+    },
     {
       "schemaVersion": 2,
       "mangaVersion": "8.5.7",
