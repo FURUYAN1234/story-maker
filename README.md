@@ -1,12 +1,12 @@
-# Story Maker v5.6.5 / AI物語メーカー
+# Story Maker v5.6.6 / AI物語メーカー
 
-[Release notes / 更新内容](docs/releases/v5.6.5.md)
+[Release notes / 更新内容](docs/releases/v5.6.6.md)
 
 Manga scenarios with diagonal frames or inset panels use the manga v8.2.5 layout contract. Existing rectangular scenarios retain their dialogue and reading order. / 斜め枠と差し込み小コマを使う台本は漫画アプリv8.2.5の仕様です。既存の矩形台本は台詞と読順を保持します。[Compatibility / 互換性](docs/manga-compatibility.md)
 
 Manga scripts for Super FURU AI 4-koma System v8.2.7 can assign a curved or open border to a panel edge and order foreground figures from distinct panels. The brush-up compares the revised layout with the saved reading order before accepting it. Transfer the page script to STEP2 and the character material to STEP1. / 漫画アプリv8.2.7向けの台本では枠の辺に曲線・開放を指定し、別のコマから出る前景の重なり順を決められます。改稿後は保存済みのコマ順と配置を照合します。台本はSTEP2へ、人物資料はSTEP1へ渡してください。
 
-Story Maker v5.6.5 uses GPT-6 Luna for the default OpenAI long-form and automatic rewrite routes and supports manga script handoff to Super FURU AI 4-koma System v8.5.8. / Story Maker v5.6.5はOpenAIの既定で長編執筆と自動改稿にGPT-6 Lunaを使い、Super FURU AI 4-koma System v8.5.8への台本の受け渡しに対応します。
+Story Maker v5.6.6 uses GPT-6 Luna for the default OpenAI long-form and automatic rewrite routes and supports manga script handoff to Super FURU AI 4-koma System v8.5.8. / Story Maker v5.6.6はOpenAIの既定で長編執筆と自動改稿にGPT-6 Lunaを使い、Super FURU AI 4-koma System v8.5.8への台本の受け渡しに対応します。
 
 Story Maker v5.6.1 updates the Windows MCP dependency and keeps the v8.4.2 compatibility check running in CI. / Story Maker v5.6.1はWindows版MCPの依存パッケージを更新し、CIでv8.4.2との互換性検査を継続できるようにしました。
 
@@ -646,6 +646,12 @@ A trend-to-story planning tool that converts public Web/RSS signals into practic
 | AI Tracer Nazori-kun / AIトレーサー なぞり君 | Replay inking and original-color fills in a browser / ブラウザーでペン入れと元色の彩色を再生 | [Web app / 公開アプリ](https://furuyan1234.github.io/ai-tracer-nazori-kun/) · [GitHub](https://github.com/FURUYAN1234/ai-tracer-nazori-kun) · [Guide / 解説](https://note.com/happy_duck780/n/n75301de9493a) |
 
 ## Release History / 変更履歴
+
+### v5.6.6 (2026-12-12)
+
+- GPT-6.3 Astra (`gpt-6.3-astra`) is an optional entry in the OpenAI model menu. Releases preserve the existing default and automatic model priority. / OpenAIのモデル選択にGPT-6.3 Astra（`gpt-6.3-astra`）を追加しました。既定モデルと従来の自動選択順はそのままです。
+- GPT-6.3 Astra Standard rates per million tokens are USD 8 for input, USD 0.40 for cached input and USD 40 for output. For a request above 272,000 input tokens, the entire request uses rates of USD 16, USD 0.80 and USD 60 respectively. / GPT-6.3 Astra の Standard 参考単価は、100万トークンあたり入力 8 米ドル、キャッシュ済み入力 0.40 米ドル、出力 40 米ドルです。入力が 272,000 トークンを超えると、その要求全体に順に 16、0.80、60 米ドルの単価が適用されます。 [Official OpenAI rates / OpenAI公式料金](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
+- Published rates were reviewed on December 12, 2026. The GPT-5.6 Sol display was corrected to USD 5 input and USD 30 output per million tokens. / 2026年12月12日に公式料金を照合しました。GPT-5.6 Solの表示を100万トークンあたり入力5米ドル、出力30米ドルに訂正しました。
 
 ### v5.6.5 (2026-12-10)
 

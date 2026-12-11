@@ -1,7 +1,7 @@
 {
   "app": "Story Maker",
-  "version": "5.6.5",
-  "editionDate": "2026年12月10日",
+  "version": "5.6.6",
+  "editionDate": "2026年12月12日",
   "stem": "story-maker",
   "manual": [
     {
@@ -47,7 +47,7 @@
         ],
         [
           "box",
-          "本書はStory Maker v5.6.3の操作説明です。お使いの版はアプリ画面と配布先で確認してください。"
+          "本書はStory Maker v5.6.6の操作説明です。お使いの版はアプリ画面と配布先で確認してください。"
         ],
         [
           "link",
@@ -62,7 +62,7 @@
       "blocks": [
         [
           "text",
-          "1. APIの選択とキー入力を行います。OpenAIかGeminiを使い、文章モデルを選択できます。OpenAIの既定はGPT-6 Lunaで、GPT-6.2 Sol／Astraも選べます。Geminiは3.8 Flashから始まる候補経路を使います。"
+          "1. APIの選択とキー入力を行います。OpenAIかGeminiを使い、文章モデルを選択できます。OpenAIの既定はGPT-6 Lunaで、GPT-6.3 Astraなども選べます。Geminiは3.8 Flashから始まる候補経路を使います。"
         ],
         [
           "text",
