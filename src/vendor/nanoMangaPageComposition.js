@@ -1,11 +1,13 @@
 // Shared by scenario authoring, validation and page compilation.
 import { readBookPageMode } from './page-production-contract.js';
+import { readDirectionalBlurIntent } from './shared-image-quality.js';
 const fail = message => { throw new Error(`実験的コマ割り: ${message}`); };
 const compositionError = message => { throw Object.assign(new Error(`PageComposition: ${message}`), {code:'PAGE_COMPOSITION_CONTRACT'}); };
 
 const BOX_CORNERS=[[0,0],[1,0],[1,1],[0,1]];
 const FRAME_SIDES=['top','right','bottom','left'];
 const OBSERVED_CORNER_TOLERANCE=.01;
+export const INSET_EDGE_EPSILON = 1e-7;
 const cross=([ax,ay],[bx,by],[cx,cy])=>(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
 const polygon=({x,y,w,h,corners=BOX_CORNERS})=>corners.map(([a,b])=>[x+a*w,y+b*h]);
 const frameCenter=frame=>{
@@ -101,7 +103,7 @@ export function orderPageFrames(frames,{tolerance=.001,observed=false,allowInset
     const center=frameCenter(frame);
     const permitted=observed&&allowInsetOverhang&&parentEdges.every(([a,b])=>cross(a,b,center)>1e-7);
     if(!parentEdges.every(([a,b])=>polygons[i].every(p=>cross(a,b,p)>
-      (permitted?-Math.hypot(b[0]-a[0],b[1]-a[1])*.025:1e-7)))) {
+      (permitted?-Math.hypot(b[0]-a[0],b[1]-a[1])*.025:INSET_EDGE_EPSILON)))) {
       compositionError('差し込み小コマは別の主コマの内側に収め、insetOfにそのコマ番号を指定してください。');
     }
     children.set(parent,[...(children.get(parent)||[]),i]);
@@ -607,7 +609,7 @@ export function breakoutFrameDirections(composition, rects, panels) {
       const actions=directions[b.into-1].contactActions??=[];
       actions.push(`${landing}付近で、P${b.panel}から続く${b.part}の先端が対象に直接触れる。物に触れるのはこの一続きの部位。接点の奥に対象の反応とこの場面の背景を描く。`);
     }
-    directions[b.panel-1].outgoing=`P${b.panel}.${edge} ${local(source)} 付近に${b.part}の通過点。元の画角のまま身体を辺の近くに構え、自然な長さで通し、先端は辺の向こう。${landing?landing+'付近まで一続き。':''}${anatomy}`;
+    directions[b.panel-1].outgoing=`P${b.panel}.${edge} ${local(source)} 付近に${b.part}の通過点。元の画角のまま身体を辺の近くに構え、元の長さを保ち、先端は共有辺の先のP${b.into}内へ入れる。${landing?landing+'付近まで一続き。':''}${anatomy}`;
     const timing=moment==='same_action' && contact
       ? `この一動作は越えてくる部位が一度だけ演じる。${contact?`「${contact}」をその先端に置く。`:''}このコマのCameraは周囲の奥行き・見える対象に使う。`
       : moment==='separate_moment'
@@ -628,19 +630,29 @@ export function pageContactGuide(plan,panels) {
   return strokes.length?{frames:rects.map(polygon),strokes}:null;
 }
 
-export function pageCompositionRendering(plan) {
+export function pageCompositionRendering(plan,{compact=false}={}) {
   const c=plan.composition;
   if(!c)return '';
+  const pageLock=compact
+    ? `非印字。全体で${(c.foregrounds?.length||0)>1?'指定前景を前後順に置き主動作一つ':'主役/主動作一つ'}と小コマの大小差・読順・台詞を整理。座標は空間の目安。コマ数/順/大小差/Camera/物語/可読性を保ち境界と輪郭を自然に調整。大きな前景を各矩形に縮めない。`
+    : `Production metadata, NEVER printed. Draw the PAGE AS A WHOLE: ${(c.foregrounds?.length||0)>1?'the authored foreground figures in depth order, one clear focal action':'one dominant character/action'}, smaller story beats, clear reading path and lettering. Coordinates guide space allocation; adapt boundaries and silhouette naturally while preserving panel count, order, visual hierarchy, camera, story and legibility. Never shrink the dominant figure to make every rectangle an isolated box.`;
   // Each authored field is rendered in its own execution block below. Repeating
   // the entire JSON here wastes the image API budget and competes with the prose.
-  return `AUTHORED PAGE COMPOSITION: layout=${c.layout}; hero scenes=${c.heroPanels.map(p=>`P${p}`).join(', ')||'none'}. Story emphasis: ${c.reason}${c.restraintReason?` Restraint: ${c.restraintReason}`:''}. Production metadata, NEVER printed. Draw the PAGE AS A WHOLE: ${(c.foregrounds?.length||0)>1?'the authored foreground figures in depth order, one clear focal action':'one dominant character/action'}, smaller story beats, clear reading path and lettering. Coordinates guide space allocation; adapt boundaries and silhouette naturally while preserving panel count, order, visual hierarchy, camera, story and legibility. Never shrink the dominant figure to make every rectangle an isolated box.\n`
+  return `AUTHORED PAGE COMPOSITION: layout=${c.layout}; hero scenes=${c.heroPanels.map(p=>`P${p}`).join(', ')||'none'}. Story emphasis: ${c.reason}${c.restraintReason?` Restraint: ${c.restraintReason}`:''}. ${pageLock}\n`
     +(c.bleed.length?`FULL BLEED RULE: 指定辺の絵を実際の画布端まで連続させ、白余白と外枠線を除く。他の辺の余白は保持。内部の読順と区切りは明確にし、主役の輪郭に合わせ境界を調整。顔・必要な手/道具・台詞・題字は安全域で読めるようにし、背景や非重要の輪郭は端へ続けてよい。Footer credits may overlay artwork or remain hidden/clipped; 絵を縮める理由にしない。Title/footer zonesは文字の安全域で、コマ境界ではない。top/bottom artworkは文字の背後まで連続。No full-width blank band. ページ全体の拡大・裁切りは禁止。\n`: '')
     +c.bleed.map(b=>`FULL BLEED P${b.panel}: on ${b.edges.join(', ')} ONLY; apply the shared rule.\n`).join('')
     +(c.frames||[]).flatMap((f,i)=>[
-      ...(f.corners?[`SLANTED FRAME P${i+1}: follow the four comic-area vertices (top-left, top-right, bottom-right, bottom-left): ${JSON.stringify(polygon(f).map(p=>p.map(n=>Number(n.toFixed(4)))))}. Keep the visibly diagonal sides and adjoining gutter; preserve the authored camera inside the frame.`]:[]),
+      ...(f.corners?[renderSlantedFrame(f,i+1,compact)]:[]),
       ...(f.insetOf?[renderInset(f,i+1,c.frames[f.insetOf-1],c.foregrounds?.some(figure=>figure.panel===f.insetOf&&figure.over.includes(i+1)))]:[]),
       ...Object.entries(f.borders||{}).map(([edge,kind])=>renderExpressiveBorder(i+1,edge,kind)),
     ]).join('\n');
+}
+
+function renderSlantedFrame(frame,panel,compact) {
+  const vertices=JSON.stringify(polygon(frame).map(point=>point.map(n=>Number(n.toFixed(4)))));
+  return compact
+    ? `SLANTED FRAME P${panel}: 漫画領域の左上/右上/右下/左下=${vertices}。斜辺が見える角度と隣の溝、枠内の指定Cameraを保持。`
+    : `SLANTED FRAME P${panel}: follow the four comic-area vertices (top-left, top-right, bottom-right, bottom-left): ${vertices}. Keep the visibly diagonal sides and adjoining gutter; preserve the authored camera inside the frame.`;
 }
 
 export function renderExpressiveBorder(panel,edge,kind) {
@@ -673,13 +685,22 @@ export function pageCompositionForeground(plan,source) {
     const staging = contact
       ? 'Place the action endpoint within natural reach near the shared edge, then position the source body and joints.'
       : 'Keep the source pose. Let the frame pass behind its silhouette. No target, pointing or interaction with the other scene is implied.';
-    return `PAGE FOREGROUND F${dominant.length+i+1}: ${b.part}, owned by P${b.panel}, extends into P${b.into} across P${b.panel}.${edge} (${seam} in comic-area coordinates). Draw this actor as ONE physical body with ONE head across the crossing. ${staging} Place the whole body near the shared edge before drawing the crossing. Set the joint positions in the source camera, including shoulder, elbow and wrist for a crossing arm. A large near hand comes from camera depth and foreshortening. Keep natural limb lengths as the body or boundary moves. Show the named part beyond the edge; hide BOTH frame line and gutter under its outline and resume them beyond it. SOURCE MEDIUM: ${source.panels[b.panel-1].style||'source/reference style'}; retain source Camera and pose on the foreground layer. The receiving-panel Camera and medium do not reproject or redraw F${dominant.length+i+1}. Keep the receiving scene’s own action and Camera.${contact?' Have the single crossing body perform the action once.':''} Keep other actors, props and text readable. A later appearance stays visibly separate in time and space.`;
+    return `PAGE FOREGROUND F${dominant.length+i+1}: ${b.part}, owned by P${b.panel}, extends into P${b.into} across P${b.panel}.${edge} (${seam} in comic-area coordinates). Draw this actor as ONE physical body with ONE head across the crossing. ${staging} Place the whole body near the shared edge before drawing the crossing. Set the joint positions in the source camera, including shoulder, elbow and wrist for a crossing arm. A large near hand comes from camera depth and foreshortening. Keep natural limb lengths as the body or boundary moves. Show the named part beyond the edge; hide BOTH frame line and gutter under its outline and resume them beyond it. SOURCE MEDIUM: ${source.panels[b.panel-1].style||'source/reference style'}; retain source Camera and pose on the foreground layer. The receiving-panel Camera and medium do not reproject or redraw F${dominant.length+i+1}. Keep the receiving scene’s own action and Camera. Use one frame for that scene: the crossing is a layer, with no separate border or shot. Aim only into the named receiving frame, keeping any other inset distinct.${contact?' Have the single crossing body perform the action once.':''} Keep other actors, props and text readable. A later appearance stays visibly separate in time and space.`;
   })].filter(Boolean).join('\n');
+}
+
+export function requiredMotionBlurChecks(plan) {
+  return (plan.panels ?? []).flatMap(({action,camera,directionalBlur}, index) => {
+    const authored = [directionalBlur,readDirectionalBlurIntent(action),readDirectionalBlurIntent(camera)]
+      .find(intent => intent !== undefined);
+    return authored ? [{id:`motion-blur:P${index + 1}`,panel:index + 1,authored}] : [];
+  });
 }
 
 export function requiredCompositionChecks(plan) {
   const c=plan.composition;
-  if(!c)return [];
+  const motionBlur = requiredMotionBlurChecks(plan);
+  if(!c)return motionBlur;
   return [...c.heroPanels.map(panel=>({id:`hero:P${panel}`,panel})),
     ...(c.foregrounds||[]).map(f=>({id:`foreground:P${f.panel}`,panel:f.panel})),
     ...c.breakouts.map(b=>{
@@ -693,7 +714,7 @@ export function requiredCompositionChecks(plan) {
       ...(f.insetOf?[{id:`inset:P${i+1}`,panel:i+1}]:[]),
       ...Object.keys(f.borders||{}).map(edge=>({id:`border:P${i+1}:${edge}`,panel:i+1})),
     ]),
-    ...c.bleed.flatMap(b=>b.edges.map(edge=>({id:`bleed:P${b.panel}:${edge}`,panel:b.panel})))];
+    ...c.bleed.flatMap(b=>b.edges.map(edge=>({id:`bleed:P${b.panel}:${edge}`,panel:b.panel}))),...motionBlur];
 }
 
 const HAND_DIGITS = ['thumb','index','middle','ring','little'];
@@ -716,6 +737,19 @@ function observesFiveFingertips(fingertips) {
   return digits.size===HAND_DIGITS.length && contours.size===HAND_DIGITS.length;
 }
 
+export function observesMissingNamedBreakout(value) {
+  if(typeof value!=='string')return false;
+  const staysInside=/(?:枠線?|コマ)(?:の)?内(?:側|部)?(?:に|で[^。！？、\n]{1,12}(?:は|が))(?:(?:完全|全体)に|すべて|全て)?(?:収ま|とどま|留ま)|(?:枠線?|境界線?|白溝)(?:の)?手前で(?:止ま|終わ|途切)/u;
+  const crossingAbsent=/(?:枠越え|コマ越え|越境(?:表現)?|枠線跨ぎ)(?:（[^）]{1,16}）)?(?:(?:が|は)(?:まったく|全く)?(?:描かれ(?:ず|ていない|ておらず)|見られ(?:ず|ない)|発生してい(?:ない|なく)|行われ(?:ず|ていない|ておらず)|ない)|せず|し(?:ない|て(?:いない|いなく|おらず)))/u;
+  const stayedBehindBorder=/P[1-9]\d*への?越境(?:が|は)?(?:せず|しない|していない|描かれていない)|(?:枠線|枠|境界線|境界|白溝)を(?:越え|超え)(?:ず|ない|て(?:いない|いなく|おらず))|(?:枠線|境界線|白溝)(?:と白溝)?によって(?:完全に)?遮断され/u;
+  const confirmsCrossing=/(?:腕|手|指|肩|脚|足|身体|輪郭)(?:は|が)[^。！？、\n]{0,14}(?:枠線?|境界線?|白溝)を(?:越え|超え)て[^。！？、\n]{0,14}(?:いる|伸び|続|入り)/u;
+  return !confirmsCrossing.test(value)&&staysInside.test(value)&&(crossingAbsent.test(value)||stayedBehindBorder.test(value));
+}
+
+export function observesClearUnblurredContour(observation) {
+  return /シャープ|鮮明|くっきり|硬い輪郭|単線|(?:効果線|速度線|スピード線)(?:だけ|のみ|[^。！？\n]{0,14}が描かれているが[^。！？\n]{0,16}輪郭)|crisp|sharp|hard edge|speed (?:lines|streaks) only/iu.test(observation);
+}
+
 export function inspectCompositionChecks(review, plan) {
   const required=requiredCompositionChecks(plan);
   if(!required.length)return {status:'not_requested',checks:[]};
@@ -736,9 +770,22 @@ export function inspectCompositionChecks(review, plan) {
         :borderEdge?appearance===plan.composition.frames[expected.panel-1].borders[borderEdge]
           &&typeof observedFrame?.edgeEvidence==='string'&&observedFrame.edgeEvidence.trim().length>=8:true;
     const fingertipsObserved=!expected.requiresFingertips||observesFiveFingertips(c?.fingertips);
+    const breakoutLocated=!expected.id.startsWith('breakout:')||
+      /(?:枠線|枠を(?:越|また)|(?:上|下|左|右)辺|境目|境界|溝|frame edge|gutter|border)/iu.test(c?.observed??'');
+    const blurObserved=!expected.authored||(/にじ[むみ]|滲[むみ]|色(?:が|の)流れ|墨(?:が|の)流れ|引きず|やわらかく伸|ぼけ|smear|streak/iu.test(c?.observed??'')
+      && !/(?:にじみ|滲み|流れ|ぼけ)(?:が|は)?(?:ない|なく|見えない)|速度線(?:だけ|のみ)|\b(?:no|without)\s+(?:smear|blur)/iu.test(c?.observed??''));
+    const completelyMissingBreakout = expected.id.startsWith('breakout:') && c?.status==='fail'
+      && c.materialImpact==='minor_variation' && observesMissingNamedBreakout(c.observed)
+      && /(?:枠線|白溝|境界線)(?:は|が|も)[^。！？、\n]{0,18}(?:途切れ(?:ず|ていない)|連続して|閉じて(?:いる|おり)|遮られていない)|(?:用紙|紙|小道具)(?:だけ|のみ)[^。！？、\n]{0,22}(?:越境|越え|またぐ)/u.test(c.observed);
+    const completelyMissingBlur = expected.authored && c?.status==='fail' && c.materialImpact==='minor_variation'
+      && /(?:モーションブラー|方向ブラー|にじみ|滲み)[^。！？、\n]{0,14}(?:な[いく]|見えない|見られない|欠け|描かれていない)|\b(?:no|without)\s+(?:directional )?(?:smear|motion blur)/iu.test(c.observed)
+      && observesClearUnblurredContour(c.observed);
+    const missingAuthoredEffect=Boolean(completelyMissingBreakout||completelyMissingBlur);
     return {...expected,status:matches.length===1&&['pass','fail'].includes(c.status)&&typeof c.observed==='string'&&c.observed.trim().length>=8
-      &&(c.status!=='pass'||(shapeObserved&&fingertipsObserved))?c.status:'uncertain',observed:c?.observed||'',
-      materialImpact:c?.materialImpact,impactReason:c?.impactReason};
+      &&(c.status!=='pass'||(shapeObserved&&fingertipsObserved&&breakoutLocated&&blurObserved))?c.status:'uncertain',observed:c?.observed||'',
+      materialImpact:missingAuthoredEffect?'material':c?.materialImpact,
+      impactReason:completelyMissingBreakout?'指定部位が元の枠内に収まり、境界線が途切れないため、連続した枠越えが描かれていない。'
+        :completelyMissingBlur?'指定部位の輪郭に方向を示すにじみや色の流れが見られない。':c?.impactReason};
   });
   return {status:checks.some(c=>c.status==='fail')?'fail':checks.every(c=>c.status==='pass')?'pass':'uncertain',checks};
 }
@@ -795,7 +842,7 @@ function pageCompositionBorderReview(plan) {
 }
 
 function pageCompositionReviewContract(plan) {
-  return `${pageCompositionRendering(plan)}\nThese authored effects are REQUIRED; optional-effect waivers do not apply. Return compositionChecks with one {id,status:pass|fail|uncertain,observed:concrete Japanese visual evidence,materialImpact:material|minor_variation|none|uncertain,impactReason:concrete visible effect on readability/story or creative hierarchy} for EACH of ${JSON.stringify(requiredCompositionChecks(plan))}. Observe actual artwork, not this metadata. Judge the whole page before local details: readable story, strong large/small contrast, one coherent dominant body. Foreground checks need a visibly dominant connected figure spanning the intended group of small frames; a small character contained in one box fails. When the plan calls for a broad overlap, look for a substantial connected body contour inside the receiving artwork beyond the gutter, such as a planted knee and shoe, rather than a tip barely covering the border. Trace the same visible outer contour immediately on both sides of each planned crossing. A receiving fragment that starts under a table, at a separate position, or below an uninterrupted strip of gutter without a visible matching source contour does not establish continuity. Identify the two endpoints and the visible gap. Allow natural occlusion away from the crossing. Count each solid limb once across the source and receiving panels as one body. A separate additional foot or leg attached to the same source body is a material anatomy defect. Distinguish directional blur with no second solid limb from a duplicate limb. Compare the requested visual hierarchy to the actual composition. Natural shifts in silhouette or overlap amount are allowed. Never demand exact coordinates or overlap percentages. Hero checks need the character/action's visible size and contrast with smaller neighboring frames, not merely a large empty background. Breakout checks need a visible connected silhouette crossing the assigned internal edge: describe which of the authored parts actually cross and which remain inside. A hair tip or one raised hand does not satisfy an authored whole head/shoulder crossing; assess the requested extent, never infer hidden connections. The crossing keeps its source panel's medium and body owner. A silhouette alone is sufficient. Do not require an object or pointing gesture in the receiving frame. Check for a visibly overlong limb or a reversed wrist against the source pose and perspective; allow coherent foreshortening and natural occlusion. For required breakouts and page foregrounds, locate any frame line or gutter visibly drawn over the crossing anatomy or clothing. Pass only if the covered line and gutter disappear behind the body and resume outside its contour. Describe the actual intersection and its impact; distinguish the panel edge from seams, hatching and ordinary crops. Slant checks need a visible diagonal FRAME edge distinct from an in-panel perspective line. Inset checks need an independently visible bordered small story beat inside the parent, read directly after it, with separate intact story and lettering; report the observed parent number. Treat natural shifts in angle, size and placement as minor when both scenes and their order read cleanly. Bleed checks need artwork reaching that actual canvas edge without white margin/outer frame, including through any title/footer zone on the specified edge. Authorized bleed is NOT an accidental page crop; missing faces, essential props, dialogue or a required title still fail their own checks; footer visibility follows the allowed overlap/occlusion policy. Report effect compliance separately from material impact. A missing required effect is repairable when the failed check also has materialImpact=material with concrete harm. For an authored named body part crossing into its own inset, complete separation of the body and a continuously visible receiving border is a material omission of that action staging, even if both scenes remain legible. Record the visible gap and uninterrupted edge in the source and inset breakout observations. If a coherent version of the requested crossing is visible along a slightly different edge or amount, preserve it. Harmless margin/bleed differences, a natural change of crossing body part or edge, and coherent overlap shifts remain minor_variation while their compliance status stays honest; do not fabricate harm from metadata or demand another paid edit. Optional unrequested effects may be absent without failure. Do not infer compliance from a layout ID.`;
+  return `${pageCompositionRendering(plan)}\nThese authored effects are REQUIRED; optional-effect waivers do not apply. Return compositionChecks with one {id,status:pass|fail|uncertain,observed:concrete Japanese visual evidence,materialImpact:material|minor_variation|none|uncertain,impactReason:concrete visible effect on readability/story or creative hierarchy} for EACH of ${JSON.stringify(requiredCompositionChecks(plan))}. Observe actual artwork, not this metadata. Judge the whole page before local details: readable story, strong large/small contrast, one coherent dominant body. Foreground checks need a visibly dominant connected figure spanning the intended group of small frames; a small character contained in one box fails. When the plan calls for a broad overlap, look for a substantial connected body contour inside the receiving artwork beyond the gutter, such as a planted knee and shoe, rather than a tip barely covering the border. Trace the same visible outer contour immediately on both sides of each planned crossing. A receiving fragment that starts under a table, at a separate position, or below an uninterrupted strip of gutter without a visible matching source contour does not establish continuity. Identify the two endpoints and the visible gap. Allow natural occlusion away from the crossing. Count each solid limb once across the source and receiving panels as one body. A separate additional foot or leg attached to the same source body is a material anatomy defect. Distinguish directional blur with no second solid limb from a duplicate limb. Compare the requested visual hierarchy to the actual composition. Natural shifts in silhouette or overlap amount are allowed. Never demand exact coordinates or overlap percentages. Hero checks need the character/action's visible size and contrast with smaller neighboring frames, not merely a large empty background. Breakout checks need a visible connected silhouette crossing the assigned internal edge: describe which of the authored parts actually cross and which remain inside. A hair tip or one raised hand does not satisfy an authored whole head/shoulder crossing; assess the requested extent, never infer hidden connections. The crossing keeps its source panel's medium and body owner. A silhouette alone is sufficient. Do not require an object or pointing gesture in the receiving frame. Check for a visibly overlong limb or a reversed wrist against the source pose and perspective; allow coherent foreshortening and natural occlusion. For required breakouts and page foregrounds, locate any frame line or gutter visibly drawn over the crossing anatomy or clothing. Pass only if the covered line and gutter disappear behind the body and resume outside its contour. Describe the actual intersection and its impact; distinguish the panel edge from seams, hatching and ordinary crops. Slant checks need a visible diagonal FRAME edge distinct from an in-panel perspective line. Inset checks need an independently visible bordered small story beat inside the parent, read directly after it, with separate intact story and lettering; report the observed parent number. Treat natural shifts in angle, size and placement as minor when both scenes and their order read cleanly. Bleed checks need artwork reaching that actual canvas edge without white margin/outer frame, including through any title/footer zone on the specified edge. Authorized bleed is NOT an accidental page crop; missing faces, essential props, dialogue or a required title still fail their own checks; footer visibility follows the allowed overlap/occlusion policy. Report effect compliance separately from material impact. A missing required effect is repairable when concrete visual evidence warrants materialImpact=material. When the named part visibly stays inside its sender and the assigned shared edge is uninterrupted, a completely missing authored breakout is a material staging omission even if the two individual scenes still read. For an authored named body part crossing into its own inset, complete separation of the body and a continuously visible receiving border is a material omission of that action staging, even if both scenes remain legible. Record the visible gap and uninterrupted edge in the source and inset breakout observations. If a coherent version of the requested crossing is visible along a slightly different edge or amount, preserve it. Harmless margin/bleed differences, a natural change of crossing body part or edge, and coherent overlap shifts remain minor_variation while their compliance status stays honest; do not fabricate harm from metadata or demand another paid edit. Optional unrequested effects may be absent without failure. Do not infer compliance from a layout ID.`;
 }
 
 

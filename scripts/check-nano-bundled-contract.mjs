@@ -4,6 +4,7 @@ import { sourceHash } from './nanoContractSources.mjs';
 const baseline = JSON.parse(fs.readFileSync(new URL('./nano-contract-baseline.json', import.meta.url), 'utf8'));
 const bundledSources = new Map([
   ['nanoMangaPageComposition.js', 'src/lib/manga-page-composition.js'],
+  ['shared-image-quality.js', 'src/lib/shared-image-quality.js'],
   ['page-production-contract.js', 'src/lib/page-production-contract.js'],
 ]);
 
