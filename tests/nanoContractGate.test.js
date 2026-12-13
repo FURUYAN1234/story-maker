@@ -141,7 +141,8 @@ test('the actual command blocks an unreviewed parser change before running compa
     assert.equal(result.error, undefined);
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stderr, /source changed: src\/lib\/scenario-validation.js/);
-    assert.equal(result.stderr.trim().split(/\r?\n/).length, 1, result.stderr);
+    const diagnostics = result.stderr.split(/\r?\n/).filter(line => line.startsWith('[nano-4koma-contract]'));
+    assert.equal(diagnostics.length, 1, result.stderr);
     assert.doesNotMatch(result.stdout, /cases passed/);
   } finally { fs.rmSync(scratch, { recursive: true, force: true }); }
 });

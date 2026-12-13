@@ -53,6 +53,10 @@ for (const error of checkContractSources(nanoRoot, contractBaseline)) fail(error
 if (process.exitCode) process.exit(process.exitCode);
 if (reviewedContract.files[layoutSource] !== sourceHash(fs.readFileSync(new URL('../src/vendor/nanoMangaPageComposition.js', import.meta.url), 'utf8'))) fail('The bundled PageComposition validator differs from the reviewed current manga source. Review and synchronize it.');
 if (sourceHash(fs.readFileSync(path.join(nanoRoot, 'src/lib/page-production-contract.js'), 'utf8')) !== sourceHash(fs.readFileSync(new URL('../src/vendor/page-production-contract.js', import.meta.url), 'utf8'))) fail('The bundled internal book-mode dependency differs from the reviewed manga source.');
+const sharedQualitySource = 'src/lib/shared-image-quality.js';
+const bundledSharedQuality = sourceHash(fs.readFileSync(new URL('../src/vendor/shared-image-quality.js', import.meta.url), 'utf8'));
+if (bundledSharedQuality !== reviewedContract.files[sharedQualitySource]) fail('The bundled directional-blur dependency differs from the reviewed manga source.');
+if (contractBaseline.files[sharedQualitySource] && sourceHash(fs.readFileSync(path.join(nanoRoot, sharedQualitySource), 'utf8')) !== contractBaseline.files[sharedQualitySource]) fail('Manga directional-blur dependency changed. Review Story Maker compatibility.');
 if (process.exitCode) process.exit(process.exitCode);
 
 // Imported rule exports cover camera, gestures, props, reading/tails, facial

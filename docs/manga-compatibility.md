@@ -25,6 +25,12 @@ When Story Maker has actually imported character-sheet images into its character
 
 With no character-reference images, usable STEP1 character text defines the cast in both API prompts and Web copy. Backgrounds and style examples are not character references. With character images, their identity priority is retained. Empty or insufficient character text does not bypass input validation. / 人物参照画像がなくても、十分なSTEP1の人物設定があればAPI指示文とWebコピーの両方で人物を定義します。背景や描法見本は人物参照画像として扱いません。人物画像がある場合は、その同一性を優先する既存の動作を保ちます。空欄や不十分な設定で入力検査を迂回することはできません。
 
+## Reviewed v8.7.4 / v8.7.4の互換性確認
+
+The shared validator and its directional-blur dependency are synchronized with Nano v8.7.4, commit `d4300b6d`. Story Maker preserves authored layout, inset geometry, bleed, and connected foreground crossings. Canonical edge alignment and generated-draft inset repair are Nano STEP2 behavior; Story Maker does not silently move authored geometry. The compatibility gate exercises 60 cases against the current parser.
+
+漫画アプリv8.7.4（`d4300b6d`）のページ構成検証と、動きのぼけを判定する依存ファイルを同期しました。Story Makerは指定された枠、差し込み、タチキリ、前景のつながりを保持します。自動生成した台本の枠位置補正は漫画アプリのSTEP2に限り、Story Makerで作者指定の枠を自動移動させません。現行パーサーとの互換性検査は60件です。
+
 ## Automatic checks / 自動検査
 
 For the distributed Windows ZIP, use the launch batch file or run npm run start:local. It checks the bundled contract against the reviewed hashes. Development and release checks below read the upstream source. / Windows配布ZIPは起動バッチまたは npm run start:local で起動します。配布ZIP内の契約ファイルを確認済みハッシュと照合します。開発・リリース時は下記のとおり取り込み元ソースを照合します。
@@ -56,7 +62,7 @@ These are checks at explicit development/release events. No resident watcher, pe
 - **v8.4.2** is the baseline for fixed-count automation. Story Maker hands off 4–8-panel scenarios, including diagonal and inset layouts, and checks panel order, speaker and dialogue with the manga parser. The fixed-count options in the manga app do not change Story Maker's scenario format. / **v8.4.2** で固定コマ数の全自動生成を確認しました。Story Makerは斜め枠や差し込み小コマを含む4〜8コマ台本を渡し、漫画側のパーサーでコマ順・話者・台詞を照合します。漫画アプリ側の固定コマ数指定を追加しても、Story Makerの台本形式は従来どおりです。
 - **v8.2.5** supports diagonal frames (`corners`) and inset panels (`insetOf`). Keep insets immediately after their parent in the reading order. Use v8.2.5 or later when handing off a scenario that uses these fields. / **v8.2.5** は斜め枠（`corners`）と差し込み小コマ（`insetOf`）に対応します。読順では差し込みを親コマの直後に置きます。これらの指定を使う台本はv8.2.5以降へ渡してください。
 - **v8.2.4** accepts the existing rectangular scenarios with their original dialogue and order. Use the original file when continuing an older work. / **v8.2.4** の矩形台本は台詞・読順を保ったまま使えます。旧作品を続ける場合は元のファイルを使ってください。
-- The main check compares the vendored composition module with the reviewed v8.5.6 source. To verify v8.2.4, set `NANO_BANANA_PRO_ROOT` to a separate checkout of that release and run `npm run check:nano-4koma-contract -- --legacy-8.2.4`. Both checks exercise the actual parser for each version. / 通常の検査は、取り込んだページ構成モジュールをv8.5.6の確認済みソースと照合します。v8.2.4を確認するときは、その版のソースを `NANO_BANANA_PRO_ROOT` に指定し、`npm run check:nano-4koma-contract -- --legacy-8.2.4` を実行します。各版の実パーサーで動作を確認します。
+- The main check compares the vendored composition module with the current reviewed source. To verify v8.2.4, set `NANO_BANANA_PRO_ROOT` to a separate checkout of that release and run `npm run check:nano-4koma-contract -- --legacy-8.2.4`. Both checks exercise the actual parser for each version. / 通常の検査は、取り込んだページ構成モジュールを現行の確認済みソースと照合します。v8.2.4を確認するときは、その版のソースを `NANO_BANANA_PRO_ROOT` に指定し、`npm run check:nano-4koma-contract -- --legacy-8.2.4` を実行します。各版の実パーサーで動作を確認します。
 
 ## Reviewed manga 8.0.0 boundary / 漫画8.0.0の確認範囲
 

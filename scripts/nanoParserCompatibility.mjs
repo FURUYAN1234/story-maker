@@ -195,6 +195,7 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
   const structuredCases = [
     ['diagonal shared edge', angled, 2, 'SLANTED FRAME P1'],
     ['inset directly after its parent', inset, 3, 'INSET P2 within P1'],
+    ['inset just inside its parent', [inset[0], {...inset[1], x: .699}, ...inset.slice(2)], 3, 'INSET P2 within P1'],
     ['open inset edge', [inset[0], {...inset[1],borders:{bottom:'open'}}, ...inset.slice(2)], 3, 'OPEN BORDER P2: bottom'],
     ['curved edge on a diagonal panel', [{...angled[0],borders:{left:'curved'}}, ...angled.slice(1)], 2, 'CURVED BORDER P1: left'],
   ];
@@ -204,6 +205,7 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
   for (const [name, frames, into, renderMarker] of structuredCases) {
     const source = withFrames(frames, into);
     assert.equal(isNanoScenarioComplete(source), true, 'Story rejected ' + name);
+    assert.equal(finalizeNanoScenarioOutput('4koma_scenario', source), source, 'Story changed authored geometry or crossing: ' + name);
     const validation = validateMangaScenario(source, cast, options);
     assert.equal(validation.ok, !legacy, 'Manga contract differs for ' + name);
     if (legacy) {
@@ -219,6 +221,7 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
 
   const invalidFrames = [
     ['crossed polygon', [{ ...angled[0], corners: [[.2, 0], [1, 1], [1, 0], [0, 1]] }, ...angled.slice(1)], 2],
+    ['authored inset touching its parent edge', [inset[0], {...inset[1], x: .7}, ...inset.slice(2)], 3],
     ['inset outside parent', [inset[0], { ...inset[1], y: .4 }, ...inset.slice(2)], 3],
     ['inset after a later main panel', [inset[0], inset[2], inset[1], inset[3]], 2],
   ];
@@ -229,5 +232,20 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
     assert.equal(validation.ok, false, 'Manga accepted ' + name);
     assert.match(validation.compositionError, /PageComposition/);
   }
-  return cases.length + invalid.length + 4 + 9 + drafts.length + 4 + structuredCases.length + invalidFrames.length + 2 + invalidRecipients.length + contactCaseCount;
+  const edgeSource = w => editable.replace(/^PageComposition:.*$/m, 'PageComposition: ' + JSON.stringify({
+    ...freeComposition, foregrounds: [],
+    frames: [{x: .5, y: 0, w, h: .5}, {x: 0, y: 0, w: .5, h: .5},
+      {x: .5, y: .5, w: .5, h: .5}, {x: 0, y: .5, w: .5, h: .5}],
+    bleed: [{panel: 1, edges: ['right']}], breakouts: [{panel: 1, part: '係員の肩と腕', into: 2}],
+  }));
+  if (!legacy) {
+    const authoredBleed = edgeSource(.5);
+    assert.equal(finalizeNanoScenarioOutput('4koma_scenario', authoredBleed), authoredBleed);
+    assert.equal(validateMangaScenario(authoredBleed, cast, options).ok, true);
+    assert.deepEqual(readStoryComposition(authoredBleed, 4), readPageComposition(authoredBleed, 4));
+    const nearEdge = edgeSource(.48);
+    assert.equal(isNanoScenarioComplete(nearEdge), false, 'near-edge authored bleed must not be silently moved');
+    assert.equal(validateMangaScenario(nearEdge, cast, options).ok, false);
+  }
+  return cases.length + invalid.length + 4 + 9 + drafts.length + 4 + structuredCases.length + invalidFrames.length + 2 + invalidRecipients.length + contactCaseCount + (legacy ? 0 : 2);
 }
