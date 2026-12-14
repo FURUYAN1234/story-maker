@@ -99,6 +99,17 @@ test('each package selects one complete reviewed snapshot and rejects files from
     }
   }
   for (const version of ['8.2.6', '8.2.7', '8.2.8']) assert.equal(targetFor(version).baseline, production);
+  const reviewed874 = targetFor('8.7.4').baseline;
+  const reviewed859 = targetFor('8.5.9').baseline;
+  const quality = 'src/lib/shared-image-quality.js';
+  assert.equal(reviewed874, reviewedContract);
+  assert.equal(reviewed859.mangaVersion, '8.5.9');
+  assert.equal(Object.hasOwn(reviewed859.files, quality), false);
+  assert.deepEqual(checkContractSourceHashes(reviewed859.files, reviewed859), []);
+  const missingQuality = { ...reviewed874.files };
+  delete missingQuality[quality];
+  assert.deepEqual(checkContractSourceHashes(missingQuality, reviewed874), ['Missing manga contract source: ' + quality]);
+  assert.match(checkContractSourceHashes({ ...reviewed874.files, [quality]: 'changed' }, reviewed874).join('\n'), /source changed: src\/lib\/shared-image-quality\.js/);
   const future = targetFor('99.0.0');
   assert.equal(future.version, '99.0.0');
   assert.equal(future.baseline, reviewedContract);
@@ -126,7 +137,8 @@ test('the actual command reports the version of the parser it executed', () => {
 test('the actual command blocks an unreviewed parser change before running compatibility cases', () => {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'story-manga-drift-'));
   try {
-    for (const file of [...contractSourceFiles, 'src/lib/prompts.js', 'package.json']) {
+    const { baseline } = readContractTarget(defaultNanoRoot);
+    for (const file of new Set([...contractSourceFiles, ...Object.keys(baseline.files), 'src/lib/prompts.js', 'package.json'])) {
       const target = path.join(scratch, file);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.copyFileSync(path.join(defaultNanoRoot, file), target);

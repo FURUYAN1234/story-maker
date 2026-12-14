@@ -45,9 +45,13 @@ export function sourceHash(text) {
   return crypto.createHash('sha256').update(text.replace(/\r\n?/g, '\n')).digest('hex');
 }
 
+function sourceFilesFor(baseline) {
+  return new Set([...contractSourceFiles, ...Object.keys(baseline.files ?? {})]);
+}
+
 export function checkContractSourceHashes(hashes, baseline) {
   const errors = [];
-  for (const file of contractSourceFiles) {
+  for (const file of sourceFilesFor(baseline)) {
     if (!Object.hasOwn(hashes, file)) errors.push(`Missing manga contract source: ${file}`);
     else if (!/^[a-f0-9]{64}$/.test(baseline.files?.[file] || '')) errors.push(`Missing reviewed baseline: ${file}`);
     else if (hashes[file] !== baseline.files[file]) {
@@ -63,9 +67,28 @@ export function checkContractSources(nanoRoot = defaultNanoRoot, baseline) {
     catch (error) { return [error.message]; }
   }
   const hashes = {};
-  for (const file of contractSourceFiles) {
+  for (const file of sourceFilesFor(baseline)) {
     const absolute = path.join(nanoRoot, file);
     if (fs.existsSync(absolute)) hashes[file] = sourceHash(fs.readFileSync(absolute, 'utf8'));
   }
   return checkContractSourceHashes(hashes, baseline);
+}
+
+const bundledSources = {
+  'nanoMangaPageComposition.js': 'src/lib/manga-page-composition.js',
+  'page-production-contract.js': 'src/lib/page-production-contract.js',
+  'shared-image-quality.js': 'src/lib/shared-image-quality.js',
+};
+
+export function checkBundledContractSources() {
+  const errors = [];
+  for (const [fileName, upstreamPath] of Object.entries(bundledSources)) {
+    const file = path.join(root, 'src', 'vendor', fileName);
+    if (!fs.existsSync(file)) {
+      errors.push('Missing bundled file: ' + fileName);
+    } else if (sourceHash(fs.readFileSync(file, 'utf8')) !== reviewedContract.files[upstreamPath]) {
+      errors.push('Bundled file does not match the reviewed contract: ' + fileName);
+    }
+  }
+  return errors;
 }

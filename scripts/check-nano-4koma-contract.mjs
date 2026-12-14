@@ -7,7 +7,7 @@ import { Jo } from '../src/promptBuilder.js';
 import { buildPrompt } from '../src/prompt.js';
 import { buildQualityContract } from '../src/modeContracts.js';
 import { buildOutputModeStrictContract, buildFinalOutputFormatCheck } from '../src/outputModeContracts.js';
-import { checkContractSources, defaultNanoRoot, readContractTarget, reviewedContract, sourceHash } from './nanoContractSources.mjs';
+import { checkBundledContractSources, checkContractSources, defaultNanoRoot, readContractTarget, sourceHash } from './nanoContractSources.mjs';
 import { SCENARIO_PAGE_COMPOSITION } from '../src/vendor/nanoMangaPageComposition.js';
 import { checkParserCompatibility } from './nanoParserCompatibility.mjs';
 
@@ -15,7 +15,6 @@ const nanoRoot = defaultNanoRoot;
 
 const nanoPromptFile = path.join(nanoRoot, 'src', 'lib', 'prompts.js');
 const legacy = process.argv.includes('--legacy-8.2.4');
-const layoutSource = 'src/lib/manga-page-composition.js';
 
 function fail(message) {
   console.error(`[nano-4koma-contract] ${message}`);
@@ -51,7 +50,7 @@ try {
 const { version, baseline: contractBaseline } = target;
 for (const error of checkContractSources(nanoRoot, contractBaseline)) fail(error);
 if (process.exitCode) process.exit(process.exitCode);
-if (reviewedContract.files[layoutSource] !== sourceHash(fs.readFileSync(new URL('../src/vendor/nanoMangaPageComposition.js', import.meta.url), 'utf8'))) fail('The bundled PageComposition validator differs from the reviewed current manga source. Review and synchronize it.');
+for (const error of checkBundledContractSources()) fail(error);
 if (sourceHash(fs.readFileSync(path.join(nanoRoot, 'src/lib/page-production-contract.js'), 'utf8')) !== sourceHash(fs.readFileSync(new URL('../src/vendor/page-production-contract.js', import.meta.url), 'utf8'))) fail('The bundled internal book-mode dependency differs from the reviewed manga source.');
 if (process.exitCode) process.exit(process.exitCode);
 

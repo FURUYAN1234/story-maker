@@ -63,7 +63,7 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
     assert.equal(validateMangaScenario(scenarioFixture({ count, composition: false }), cast, { scenarioMode: 'experimental-manga' }).ok, false);
   }
   const {createBookPageMode}=await server.ssrLoadModule('/src/lib/page-production-contract.js');
-  const {readPageComposition,pageCompositionRendering,scenarioPageCompositionInstruction,breakoutTiming,SCENARIO_PAGE_COMPOSITION:ordinaryGuidance}=await server.ssrLoadModule('/src/lib/manga-page-composition.js');
+  const {readPageComposition,pageCompositionRendering,scenarioPageCompositionInstruction,breakoutTiming,orderPageFrames,INSET_EDGE_EPSILON,SCENARIO_PAGE_COMPOSITION:ordinaryGuidance}=await server.ssrLoadModule('/src/lib/manga-page-composition.js');
   assert.equal(scenarioPageCompositionInstruction('experimental-manga'),ordinaryGuidance,'ordinary 4–8 generation guidance must stay unchanged');
   for(const count of [1,2,3]){
     const composition={layout:'vertical_page',reason:'指定された動作と読順に必要な固定ページ。',heroPanels:[1],foregrounds:[],breakouts:[],bleed:[]};
@@ -192,17 +192,21 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
     { x: .5, y: .5, w: .5, h: .5 },
     { x: 0, y: .5, w: .5, h: .5 },
   ];
+  const touchingInset = [inset[0], { ...inset[1], x: .7, w: .3 }, ...inset.slice(2)];
+  const insetNearEdge = [inset[0], { ...inset[1], x: .7, w: .299 }, ...inset.slice(2)];
   const structuredCases = [
     ['diagonal shared edge', angled, 2, 'SLANTED FRAME P1'],
     ['inset directly after its parent', inset, 3, 'INSET P2 within P1'],
+    ['inset just inside the parent edge', insetNearEdge, 3, 'INSET P2 within P1'],
+    ['top bleed with an authored breakout', angled, 2, 'FULL BLEED P1: on top ONLY', [{ panel: 1, edges: ['top'] }]],
     ['open inset edge', [inset[0], {...inset[1],borders:{bottom:'open'}}, ...inset.slice(2)], 3, 'OPEN BORDER P2: bottom'],
     ['curved edge on a diagonal panel', [{...angled[0],borders:{left:'curved'}}, ...angled.slice(1)], 2, 'CURVED BORDER P1: left'],
   ];
-  const withFrames = (frames, into) => editable.replace(/^PageComposition:.*$/m, 'PageComposition: ' + JSON.stringify({
-    ...freeComposition, frames, foregrounds: [], breakouts: [{ panel: 1, part: '係員の肩と腕', into }],
+  const withFrames = (frames, into, bleed = []) => editable.replace(/^PageComposition:.*$/m, 'PageComposition: ' + JSON.stringify({
+    ...freeComposition, frames, bleed, foregrounds: [], breakouts: [{ panel: 1, part: '係員の肩と腕', into }],
   }));
-  for (const [name, frames, into, renderMarker] of structuredCases) {
-    const source = withFrames(frames, into);
+  for (const [name, frames, into, renderMarker, bleed] of structuredCases) {
+    const source = withFrames(frames, into, bleed);
     assert.equal(isNanoScenarioComplete(source), true, 'Story rejected ' + name);
     const validation = validateMangaScenario(source, cast, options);
     assert.equal(validation.ok, !legacy, 'Manga contract differs for ' + name);
@@ -213,11 +217,22 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
     const parsed = readPageComposition(source, 4);
     assert.deepEqual(parsed, readStoryComposition(source, 4), name);
     assert.deepEqual(parsed.frames, frames, 'frame metadata changed for ' + name);
+    assert.deepEqual(parsed.bleed, bleed ?? [], 'bleed metadata changed for ' + name);
+    assert.equal(parsed.breakouts[0].into, into, 'breakout target changed for ' + name);
+    assert.equal(finalizeNanoScenarioOutput('4koma_scenario', source), source, 'script or dialogue changed for ' + name);
     assert.deepEqual(getScenarioPanelBlocks(source).map(panel => panel.num), [1, 2, 3, 4], name);
     assert.ok(pageCompositionRendering({ composition: parsed }).includes(renderMarker), name);
   }
 
+  let observedInsetCases = 0;
+  if (typeof INSET_EDGE_EPSILON === 'number') {
+    const observation = { observed: true, allowInsetOverhang: true };
+    assert.deepEqual(orderPageFrames(touchingInset, observation), [0, 1, 2, 3], 'a visually touching inset still belongs to its parent');
+    observedInsetCases = 1;
+  }
+
   const invalidFrames = [
+    ['authored inset touching the parent edge', touchingInset, 3],
     ['crossed polygon', [{ ...angled[0], corners: [[.2, 0], [1, 1], [1, 0], [0, 1]] }, ...angled.slice(1)], 2],
     ['inset outside parent', [inset[0], { ...inset[1], y: .4 }, ...inset.slice(2)], 3],
     ['inset after a later main panel', [inset[0], inset[2], inset[1], inset[3]], 2],
@@ -229,5 +244,5 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
     assert.equal(validation.ok, false, 'Manga accepted ' + name);
     assert.match(validation.compositionError, /PageComposition/);
   }
-  return cases.length + invalid.length + 4 + 9 + drafts.length + 4 + structuredCases.length + invalidFrames.length + 2 + invalidRecipients.length + contactCaseCount;
+  return cases.length + invalid.length + 4 + 9 + drafts.length + 4 + structuredCases.length + invalidFrames.length + 2 + invalidRecipients.length + contactCaseCount + observedInsetCases;
 }

@@ -29,6 +29,7 @@ test('standalone check validates the shipped contract and rejects a changed or m
     'scripts/nano-contract-baseline.json',
     'src/vendor/nanoMangaPageComposition.js',
     'src/vendor/page-production-contract.js',
+    'src/vendor/shared-image-quality.js',
   ]) {
     const target = path.join(extractedZip, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -54,4 +55,9 @@ test('standalone check validates the shipped contract and rejects a changed or m
   const missing = runCheck();
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /missing.*page-production-contract\.js/i);
+  const quality = 'src/vendor/shared-image-quality.js';
+  fs.unlinkSync(path.join(extractedZip, quality));
+  const missingQuality = runCheck();
+  assert.equal(missingQuality.status, 1);
+  assert.match(missingQuality.stderr, /missing.*shared-image-quality\.js/i);
 });
