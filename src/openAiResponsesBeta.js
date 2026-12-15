@@ -1,3 +1,4 @@
+import { providerRequest } from './providerRequest.js'
 import {
   emitOpenAIModelRouteEvent,
   getOpenAIResponsesRoute,
@@ -183,7 +184,7 @@ function createAbortController(options = {}) {
 async function requestOpenAiResponses(apiKey, model, prompt, options, stream, readResponse) {
   const abort = createAbortController(options);
   try {
-    const response = await fetch('https://api.openai.com/v1/responses', {
+    const response = await providerRequest('https://api.openai.com/v1/responses', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

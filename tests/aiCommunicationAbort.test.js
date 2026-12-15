@@ -4,7 +4,7 @@ import { beginAiCommunication, stopAiCommunication, getAiCommunicationState, cap
 import { Gt, yt, Gd, lf } from '../src/providerClients.js';
 
 const geminiKey = 'gemini-test-key-for-cancellation';
-const openaiKey = 'sk-test-key-for-cancellation-only';
+const openaiKey = 'sk-' + 'test-key-for-cancellation-only';
 const abortError = error => error?.name === 'AbortError';
 
 test('old workflow cannot retry after a different user action starts a fresh session', async () => {

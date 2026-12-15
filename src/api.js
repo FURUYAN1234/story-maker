@@ -1,3 +1,4 @@
+import { providerRequest } from './providerRequest.js'
 // ============================================================
 // api.js — Gemini API呼び出し（フォールバック対応）
 // ============================================================
@@ -7,7 +8,7 @@ import { getOpenAIChatRoute, openAIChatOptions, completedOpenAIChatText } from '
 export const diagnoseConnection = async (apiKey) => {
     if (!apiKey) return "API Key not set.";
     try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+        const response = await providerRequest(`https://generativelanguage.googleapis.com/v1beta/models`, { headers: { 'x-goog-api-key': apiKey }, redirect: 'error', credentials: 'omit', cache: 'no-store' });
         const data = await response.json();
 
         if (data.error) {
@@ -30,7 +31,7 @@ export const diagnoseConnection = async (apiKey) => {
  * Gemini API呼び出し（単一モデル）
  */
 async function _callGemini(apiKey, model, prompt, options = {}) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const generationConfig = {};
   if (options.maxOutputTokens || options.maxTokens) {
     generationConfig.maxOutputTokens = options.maxOutputTokens || options.maxTokens;
@@ -61,9 +62,10 @@ async function _callGemini(apiKey, model, prompt, options = {}) {
   }
 
   try {
-    const resp = await fetch(url, {
+    const resp = await providerRequest(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      redirect: 'error', credentials: 'omit', cache: 'no-store',
       signal: controller.signal,
       body: JSON.stringify(requestBody),
     });
@@ -114,7 +116,7 @@ async function _callGemini(apiKey, model, prompt, options = {}) {
  * Gemini Vision API呼び出し（画像付き・単一モデル）
  */
 async function _callGeminiVision(apiKey, model, prompt, imageBase64, mimeType, options = {}) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const generationConfig = {};
   if (options.responseMimeType) {
     generationConfig.responseMimeType = options.responseMimeType;
@@ -126,9 +128,10 @@ async function _callGeminiVision(apiKey, model, prompt, imageBase64, mimeType, o
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const resp = await fetch(url, {
+    const resp = await providerRequest(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      redirect: 'error', credentials: 'omit', cache: 'no-store',
       signal: controller.signal,
       body: JSON.stringify({
         contents: [{
@@ -325,7 +328,7 @@ async function _callOpenAI(apiKey, prompt, onFallback, options = {}) {
   for (const modelId of OPENAI_TEXT_MODELS) {
     try {
       if (modelId !== OPENAI_TEXT_MODELS[0] && onFallback) onFallback(modelId);
-      const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+      const resp = await providerRequest("https://api.openai.com/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -365,7 +368,7 @@ async function _callOpenAIVision(apiKey, prompt, imageBase64, mimeType, onFallba
   for (const modelId of OPENAI_VISION_MODELS) {
     try {
       if (modelId !== OPENAI_VISION_MODELS[0] && onFallback) onFallback(modelId);
-      const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+      const resp = await providerRequest("https://api.openai.com/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -410,7 +413,7 @@ async function _callOpenAIVision(apiKey, prompt, imageBase64, mimeType, onFallba
  * Gemini マルチモーダルAPI呼び出し（複数画像対応・単一モデル）
  */
 async function _callGeminiMultimodal(apiKey, model, prompt, images, options = {}) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const parts = [{ text: prompt }];
   images.forEach(img => {
     parts.push({ inlineData: { mimeType: img.mimeType, data: img.base64 } });
@@ -427,9 +430,10 @@ async function _callGeminiMultimodal(apiKey, model, prompt, images, options = {}
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const resp = await fetch(url, {
+    const resp = await providerRequest(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      redirect: 'error', credentials: 'omit', cache: 'no-store',
       signal: controller.signal,
       body: JSON.stringify({
         contents: [{ parts }],
@@ -499,7 +503,7 @@ async function _callOpenAIMultimodal(apiKey, prompt, images, onFallback, options
         });
       });
 
-      const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+      const resp = await providerRequest("https://api.openai.com/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -605,7 +609,7 @@ async function _callOpenAIStream(apiKey, prompt, onChunk, onFallback, options = 
         options.signal.addEventListener('abort', onAbort);
       }
       
-      const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+      const resp = await providerRequest("https://api.openai.com/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -680,7 +684,7 @@ async function _callOpenAIStream(apiKey, prompt, onChunk, onFallback, options = 
  * Gemini APIストリーミング呼び出し
  */
 async function _callGeminiStream(apiKey, model, prompt, onChunk, options = {}) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${apiKey}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`;
   const generationConfig = {};
   if (options.maxOutputTokens || options.maxTokens) {
     generationConfig.maxOutputTokens = options.maxOutputTokens || options.maxTokens;
@@ -719,9 +723,10 @@ async function _callGeminiStream(apiKey, model, prompt, onChunk, options = {}) {
   }
 
   try {
-    const resp = await fetch(url, {
+    const resp = await providerRequest(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      redirect: 'error', credentials: 'omit', cache: 'no-store',
       signal: controller.signal,
       body: JSON.stringify(requestBody),
     });
