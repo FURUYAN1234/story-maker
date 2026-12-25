@@ -224,6 +224,39 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
     assert.ok(pageCompositionRendering({ composition: parsed }).includes(renderMarker), name);
   }
 
+  let generatedCornerCases = 0;
+  if (!legacy) {
+    const pagePoints = ({ x, y, w, h, corners }) => corners.map(([u, v]) => [x + u * w, y + v * h]);
+    const looseFrame = { ...angled[0], x: .4, w: .6 };
+    looseFrame.corners = pagePoints(angled[0]).map(([x, y]) => [(x - looseFrame.x) / looseFrame.w, y / looseFrame.h]);
+    const draft = withFrames([looseFrame, ...angled.slice(1)], 2);
+    assert.equal(isNanoScenarioComplete(draft), false, 'a manually supplied loose bounding box is not accepted as written');
+    assert.equal(validateMangaScenario(draft, cast, options).ok, false, 'raw geometry must still fail strict validation');
+    const normalized = finalizeNanoScenarioOutput('4koma_scenario', draft);
+    assert.equal(validateMangaScenario(normalized, cast, options).ok, true, 'the generated handoff must have valid canonical geometry');
+    assert.equal(finalizeNanoScenarioOutput('4koma_scenario', normalized), normalized);
+    assert.equal(normalized.replace(/^PageComposition:.*$/m, ''), draft.replace(/^PageComposition:.*$/m, ''),
+      'normalization must preserve camera, speakers and dialogue');
+    const layout = readStoryComposition(normalized, 4);
+    assert.deepEqual(readPageComposition(normalized, 4), layout);
+    assert.deepEqual(layout.frames.slice(1), angled.slice(1));
+    assert.equal(layout.breakouts[0].into, 2);
+    const expected = pagePoints(looseFrame);
+    for (const [i, point] of pagePoints(layout.frames[0]).entries()) {
+      assert.ok(point.every((coordinate, axis) => Math.abs(coordinate - expected[i][axis]) < 1e-12));
+    }
+    const unsupported = [
+      [looseFrame.corners[0], looseFrame.corners[2], looseFrame.corners[1], looseFrame.corners[3]],
+      [[.3, .2], [.8, .2], [.7, .8], [.3, .8]],
+    ];
+    for (const corners of unsupported) {
+      const source = withFrames([{ ...looseFrame, corners }, ...angled.slice(1)], 2);
+      assert.throws(() => finalizeNanoScenarioOutput('4koma_scenario', source), { code: 'NANO_SCENARIO_INVALID' });
+      assert.equal(validateMangaScenario(source, cast, options).ok, false);
+    }
+    generatedCornerCases = 2 + unsupported.length;
+  }
+
   let observedInsetCases = 0;
   if (typeof INSET_EDGE_EPSILON === 'number') {
     const observation = { observed: true, allowInsetOverhang: true };
@@ -244,5 +277,5 @@ export async function checkParserCompatibility(server, { legacy = false } = {}) 
     assert.equal(validation.ok, false, 'Manga accepted ' + name);
     assert.match(validation.compositionError, /PageComposition/);
   }
-  return cases.length + invalid.length + 4 + 9 + drafts.length + 4 + structuredCases.length + invalidFrames.length + 2 + invalidRecipients.length + contactCaseCount + observedInsetCases;
+  return cases.length + invalid.length + 4 + 9 + drafts.length + 4 + structuredCases.length + invalidFrames.length + 2 + invalidRecipients.length + contactCaseCount + observedInsetCases + generatedCornerCases;
 }

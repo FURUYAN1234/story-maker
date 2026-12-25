@@ -100,9 +100,55 @@ test('each package selects one complete reviewed snapshot and rejects files from
   }
   for (const version of ['8.2.6', '8.2.7', '8.2.8']) assert.equal(targetFor(version).baseline, production);
   const reviewed874 = targetFor('8.7.4').baseline;
+  const reviewed877 = targetFor('8.7.7').baseline;
   const reviewed859 = targetFor('8.5.9').baseline;
   const quality = 'src/lib/shared-image-quality.js';
-  assert.equal(reviewed874, reviewedContract);
+  const reviewed878 = targetFor('8.7.8').baseline;
+  const reviewed879 = targetFor('8.7.9').baseline;
+  assert.equal(reviewed877.mangaVersion, '8.7.7');
+  assert.equal(reviewed878.mangaVersion, '8.7.8');
+  assert.equal(reviewed879.mangaVersion, '8.7.9');
+  const reviewed880 = targetFor('8.8.0').baseline;
+  assert.equal(reviewed880.mangaVersion, '8.8.0');
+  assert.equal(targetFor('8.8.1').baseline, reviewed880);
+  const reviewed882 = targetFor('8.8.2').baseline;
+  assert.equal(reviewed882.mangaVersion, '8.8.2');
+  const reviewed883 = targetFor('8.8.3').baseline;
+  assert.equal(reviewed883, reviewedContract);
+  assert.equal(reviewed883.mangaVersion, '8.8.3');
+  const provider = 'src/lib/scenario-provider.js';
+  const panel = 'src/lib/panel-utils.js';
+  for (const [older, newer, expected] of [
+    [reviewed877, reviewed878, [provider, panel]],
+    [reviewed878, reviewed879, [panel, quality]],
+    [reviewed879, reviewed880, ['src/lib/manga-page-composition.js']],
+    [reviewed880, reviewed882, [provider, 'src/lib/scenario-validation.js']],
+    [reviewed882, reviewed883, [panel, 'src/lib/manga-page-composition.js']],
+    [reviewed877, reviewed879, [provider, panel, quality]],
+  ]) {
+    const sources = [...contractSourceFiles, quality];
+    assert.deepEqual(sources.filter(file => older.files[file] !== newer.files[file]), expected);
+    for (const [selected, other] of [[older, newer], [newer, older]]) {
+      assert.deepEqual(checkContractSourceHashes(selected.files, selected), []);
+      for (const file of expected) {
+        const mixed = { ...selected.files, [file]: other.files[file] };
+        const errors = checkContractSourceHashes(mixed, selected);
+        assert.equal(errors.length, 1);
+        assert.ok(errors[0].includes('source changed: ' + file));
+      }
+    }
+  }
+  assert.equal(reviewed874.mangaVersion, '8.7.4');
+  for (const version of ['8.7.5', '8.7.6']) assert.equal(targetFor(version).baseline, reviewed874);
+  const updated = ['src/lib/scenario-provider.js', 'src/lib/manga-page-composition.js'];
+  assert.deepEqual(contractSourceFiles.filter(file => reviewed874.files[file] !== reviewed877.files[file]), updated);
+  for (const [selected, other] of [[reviewed874, reviewed877], [reviewed877, reviewed874]]) {
+    assert.deepEqual(checkContractSourceHashes(selected.files, selected), []);
+    for (const file of updated) {
+      const mixed = { ...selected.files, [file]: other.files[file] };
+      assert.match(checkContractSourceHashes(mixed, selected).join('\n'), new RegExp('source changed: '+file));
+    }
+  }
   assert.equal(reviewed859.mangaVersion, '8.5.9');
   assert.equal(Object.hasOwn(reviewed859.files, quality), false);
   assert.deepEqual(checkContractSourceHashes(reviewed859.files, reviewed859), []);

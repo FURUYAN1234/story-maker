@@ -1,28 +1,160 @@
 {
   "schemaVersion": 2,
-  "mangaVersion": "8.7.4",
-  "mangaCommit": "d4300b6ddbd9852ccafe0029fef320a6822c24d4",
+  "mangaVersion": "8.8.3",
+  "mangaCommit": "164009383c87bfecab7e45b493f02b88ff1ec3b4",
   "reviewedWorkingTree": false,
-  "scope": "Reviewed the v8.7.4 composition and cast changes with the actual manga parser. Story Maker preserves panel order, speakers and dialogue in 4–8-panel scripts, including inset panels, bleed and authored breakouts. The shared validator and its directional-blur dependency are synchronized with the published source.",
+  "scope": "Foreground placement, local cast and camera continuity. No change to the interchange format.",
   "files": {
     "docs/scenario_spec.md": "829a90d8e67ebfd0cf8ab46a59ebfe29738e33138a884b74511a6a28b9de38b4",
-    "src/lib/scenario-provider.js": "7b3f87681522d9aadea9a00c2e8891be8f8f71c7cab2a5da4a3d74c370dfe0c4",
-    "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
-    "src/lib/panel-utils.js": "ba6f0558ff181dd8b6c466350f04d6b4a196d0f8d05ce85eec82a7535c3adaac",
+    "src/lib/scenario-provider.js": "e060c0f19950240c8f56ba1da52bdd234ff726902b12c477108b824ae5240212",
+    "src/lib/scenario-validation.js": "d9ea5c94ab9b06441e4e6da7cd6c25dd6cf877d7697d9052482606d77d32b63f",
+    "src/lib/panel-utils.js": "e81d83e10b16538a69839e6734985d7a1d3a8913fa2bdb1ddd760b220f0b2b01",
     "src/lib/bubble-text.js": "709668feef8547bacea0353f9904c83e83643c81053281984e40836ec94462b2",
-    "src/lib/manga-page-composition.js": "2de3e7bd5840286f3a92e9c8ba40e07cb9953e03293d27b97e13be10919665bf",
+    "src/lib/manga-page-composition.js": "6395ffdf3aac1e73970d54ff65e673344c96190aba183c0b8212bcac85c942ff",
     "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
     "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
     "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
     "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709",
-    "src/lib/shared-image-quality.js": "39852fa15011279886c495e1a972b9c4f81e9ad91eec78c1dd7acdbb1684befa"
+    "src/lib/shared-image-quality.js": "136f7a774b7db618e52c9c05ab623d573ea4d61a6871f3df34b4468cfb4d369c"
   },
-  "freeLayoutPromptSha256": "5bb6bc118195b01655551160665b90fffb77a8234a8bc67ef5817511dddcc230",
+  "freeLayoutPromptSha256": "c335752185e2beb19c29e91ff0c2d7ba4fcac0ca32b0bfb48c9e8abd89e17255",
   "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
   "ruleSha256": {
     "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "0b23444f281c920c845f3d050681718addf7101cd20fc54e5f3252e077b7b34c"
   },
   "previousReleases": [
+    {
+      "schemaVersion": 2,
+      "mangaVersion": "8.8.0",
+      "mangaCommit": "6f8fc3038b98594909bd47f483536e04d0c05331",
+      "reviewedWorkingTree": false,
+      "scope": "Drawing directions locate both sides of a narrow gutter and distinguish a physical limb from its reflection. The STEP2 script grammar, page validation and handoff remain unchanged.",
+      "files": {
+        "docs/scenario_spec.md": "829a90d8e67ebfd0cf8ab46a59ebfe29738e33138a884b74511a6a28b9de38b4",
+        "src/lib/scenario-provider.js": "ce06af3ccb600a59f0d568179dd94464bd39265416b779a14f074b1083501598",
+        "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
+        "src/lib/panel-utils.js": "810fffd8b9da34b34706a6f1dabbe96450af62c318b56526e7f28d0eeb37bf53",
+        "src/lib/bubble-text.js": "709668feef8547bacea0353f9904c83e83643c81053281984e40836ec94462b2",
+        "src/lib/manga-page-composition.js": "0a802613351fea42f3e70d264676e428cca259fbbcd3bdd76c546c5f5f98235c",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
+        "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709",
+        "src/lib/shared-image-quality.js": "136f7a774b7db618e52c9c05ab623d573ea4d61a6871f3df34b4468cfb4d369c"
+      },
+      "freeLayoutPromptSha256": "5bb6bc118195b01655551160665b90fffb77a8234a8bc67ef5817511dddcc230",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "0b23444f281c920c845f3d050681718addf7101cd20fc54e5f3252e077b7b34c"
+      },
+      "compatibleVersions": [
+        "8.8.1"
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "mangaVersion": "8.7.9",
+      "mangaCommit": "c1a830e6fc9ac0cb8e5e751308151949b0fe4a08",
+      "reviewedWorkingTree": false,
+      "scope": "Normal color panels use the shared G-pen instruction. Projection review compares the character and setting from the same camera. STEP2 script grammar, dialogue, layout and Story Maker handoff remain unchanged.",
+      "files": {
+        "docs/scenario_spec.md": "829a90d8e67ebfd0cf8ab46a59ebfe29738e33138a884b74511a6a28b9de38b4",
+        "src/lib/scenario-provider.js": "ce06af3ccb600a59f0d568179dd94464bd39265416b779a14f074b1083501598",
+        "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
+        "src/lib/panel-utils.js": "810fffd8b9da34b34706a6f1dabbe96450af62c318b56526e7f28d0eeb37bf53",
+        "src/lib/bubble-text.js": "709668feef8547bacea0353f9904c83e83643c81053281984e40836ec94462b2",
+        "src/lib/manga-page-composition.js": "af33466fc7ee12619ca8d2c79aff0e955cf9dfd6128a32d1ccc35cb66b45d25c",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
+        "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709",
+        "src/lib/shared-image-quality.js": "136f7a774b7db618e52c9c05ab623d573ea4d61a6871f3df34b4468cfb4d369c"
+      },
+      "freeLayoutPromptSha256": "5bb6bc118195b01655551160665b90fffb77a8234a8bc67ef5817511dddcc230",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "0b23444f281c920c845f3d050681718addf7101cd20fc54e5f3252e077b7b34c"
+      }
+    },
+    {
+      "schemaVersion": 2,
+      "mangaVersion": "8.7.8",
+      "mangaCommit": "b698fbe2b741da567a417fe0e61af9a260e7342c",
+      "reviewedWorkingTree": false,
+      "scope": "Scene lettering stays separate from dialogue. A wording revision preserves approved page geometry and omitted page metadata. The manga script grammar and Story Maker parser remain unchanged.",
+      "files": {
+        "docs/scenario_spec.md": "829a90d8e67ebfd0cf8ab46a59ebfe29738e33138a884b74511a6a28b9de38b4",
+        "src/lib/scenario-provider.js": "ce06af3ccb600a59f0d568179dd94464bd39265416b779a14f074b1083501598",
+        "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
+        "src/lib/panel-utils.js": "84c4c13ccb98f67009295edbd1f0d6c16b31aa17ddc2140508003d6baff290aa",
+        "src/lib/bubble-text.js": "709668feef8547bacea0353f9904c83e83643c81053281984e40836ec94462b2",
+        "src/lib/manga-page-composition.js": "af33466fc7ee12619ca8d2c79aff0e955cf9dfd6128a32d1ccc35cb66b45d25c",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
+        "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709",
+        "src/lib/shared-image-quality.js": "39852fa15011279886c495e1a972b9c4f81e9ad91eec78c1dd7acdbb1684befa"
+      },
+      "freeLayoutPromptSha256": "5bb6bc118195b01655551160665b90fffb77a8234a8bc67ef5817511dddcc230",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "0b23444f281c920c845f3d050681718addf7101cd20fc54e5f3252e077b7b34c"
+      }
+    },
+    {
+      "schemaVersion": 2,
+      "mangaVersion": "8.7.7",
+      "mangaCommit": "3ef7b1f53a47e8439f101442a1978e0b29ea0e07",
+      "reviewedWorkingTree": false,
+      "scope": "Reviewed STEP2 cancellation through generation, review, repair and camera work. Story Maker retains the existing script grammar and authored panel geometry. Generated slanted panels with an unambiguous loose local bounding box are normalized without moving their page-space vertices. Existing accepted dialogue, speakers, panel order and older verified snapshots are preserved.",
+      "files": {
+        "docs/scenario_spec.md": "829a90d8e67ebfd0cf8ab46a59ebfe29738e33138a884b74511a6a28b9de38b4",
+        "src/lib/scenario-provider.js": "7b3f6ede848f14904cf76af29eddddca414b866b7592f66a4cf0d56e44cc4c41",
+        "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
+        "src/lib/panel-utils.js": "ba6f0558ff181dd8b6c466350f04d6b4a196d0f8d05ce85eec82a7535c3adaac",
+        "src/lib/bubble-text.js": "709668feef8547bacea0353f9904c83e83643c81053281984e40836ec94462b2",
+        "src/lib/manga-page-composition.js": "af33466fc7ee12619ca8d2c79aff0e955cf9dfd6128a32d1ccc35cb66b45d25c",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
+        "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709",
+        "src/lib/shared-image-quality.js": "39852fa15011279886c495e1a972b9c4f81e9ad91eec78c1dd7acdbb1684befa"
+      },
+      "freeLayoutPromptSha256": "5bb6bc118195b01655551160665b90fffb77a8234a8bc67ef5817511dddcc230",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "0b23444f281c920c845f3d050681718addf7101cd20fc54e5f3252e077b7b34c"
+      }
+    },
+    {
+      "schemaVersion": 2,
+      "mangaVersion": "8.7.4",
+      "mangaCommit": "d4300b6ddbd9852ccafe0029fef320a6822c24d4",
+      "reviewedWorkingTree": false,
+      "scope": "Reviewed the v8.7.4 composition and cast changes with the actual manga parser. Story Maker preserves panel order, speakers and dialogue in 4–8-panel scripts, including inset panels, bleed and authored breakouts. The shared validator and its directional-blur dependency are synchronized with the published source.",
+      "files": {
+        "docs/scenario_spec.md": "829a90d8e67ebfd0cf8ab46a59ebfe29738e33138a884b74511a6a28b9de38b4",
+        "src/lib/scenario-provider.js": "7b3f87681522d9aadea9a00c2e8891be8f8f71c7cab2a5da4a3d74c370dfe0c4",
+        "src/lib/scenario-validation.js": "d5706e39514f003ff362fc2812696d27d86f5b4bfe6975a48b37e5066ff214f6",
+        "src/lib/panel-utils.js": "ba6f0558ff181dd8b6c466350f04d6b4a196d0f8d05ce85eec82a7535c3adaac",
+        "src/lib/bubble-text.js": "709668feef8547bacea0353f9904c83e83643c81053281984e40836ec94462b2",
+        "src/lib/manga-page-composition.js": "2de3e7bd5840286f3a92e9c8ba40e07cb9953e03293d27b97e13be10919665bf",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
+        "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709",
+        "src/lib/shared-image-quality.js": "39852fa15011279886c495e1a972b9c4f81e9ad91eec78c1dd7acdbb1684befa"
+      },
+      "freeLayoutPromptSha256": "5bb6bc118195b01655551160665b90fffb77a8234a8bc67ef5817511dddcc230",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "0b23444f281c920c845f3d050681718addf7101cd20fc54e5f3252e077b7b34c"
+      },
+      "compatibleVersions": [
+        "8.7.5",
+        "8.7.6"
+      ]
+    },
     {
       "schemaVersion": 2,
       "mangaVersion": "8.5.9",
@@ -475,6 +607,29 @@
       "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
       "ruleSha256": {
         "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "7bead622a097c5d0b5c334dd13501474f73544f3b5bb4ccd120295a4e0752051"
+      }
+    },
+    {
+      "mangaVersion": "8.8.2",
+      "mangaCommit": "9e152aba564540bacfd5d4ee52f24d6257179b41",
+      "scope": "Gemini can plan four-panel layout in STEP3 when no layout was supplied. Explicit layouts and the Story Maker script grammar are unchanged.",
+      "files": {
+        "docs/scenario_spec.md": "829a90d8e67ebfd0cf8ab46a59ebfe29738e33138a884b74511a6a28b9de38b4",
+        "src/lib/scenario-provider.js": "e060c0f19950240c8f56ba1da52bdd234ff726902b12c477108b824ae5240212",
+        "src/lib/scenario-validation.js": "d9ea5c94ab9b06441e4e6da7cd6c25dd6cf877d7697d9052482606d77d32b63f",
+        "src/lib/panel-utils.js": "810fffd8b9da34b34706a6f1dabbe96450af62c318b56526e7f28d0eeb37bf53",
+        "src/lib/bubble-text.js": "709668feef8547bacea0353f9904c83e83643c81053281984e40836ec94462b2",
+        "src/lib/manga-page-composition.js": "0a802613351fea42f3e70d264676e428cca259fbbcd3bdd76c546c5f5f98235c",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
+        "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709",
+        "src/lib/shared-image-quality.js": "136f7a774b7db618e52c9c05ab623d573ea4d61a6871f3df34b4468cfb4d369c"
+      },
+      "freeLayoutPromptSha256": "5bb6bc118195b01655551160665b90fffb77a8234a8bc67ef5817511dddcc230",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "0b23444f281c920c845f3d050681718addf7101cd20fc54e5f3252e077b7b34c"
       }
     }
   ],
