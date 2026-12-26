@@ -6,7 +6,7 @@ Manga scenarios with diagonal frames or inset panels use the manga v8.2.5 layout
 
 Manga scripts for Super FURU AI 4-koma System v8.2.7 can assign a curved or open border to a panel edge and order foreground figures from distinct panels. The brush-up compares the revised layout with the saved reading order before accepting it. Transfer the page script to STEP2 and the character material to STEP1. / 漫画アプリv8.2.7向けの台本では枠の辺に曲線・開放を指定し、別のコマから出る前景の重なり順を決められます。改稿後は保存済みのコマ順と配置を照合します。台本はSTEP2へ、人物資料はSTEP1へ渡してください。
 
-Story Maker v5.6.8 uses GPT-6 Luna for the default OpenAI long-form and automatic rewrite routes and supports manga script handoff to Super FURU AI 4-koma System v8.5.8. / Story Maker v5.6.8はOpenAIの既定で長編執筆と自動改稿にGPT-6 Lunaを使い、Super FURU AI 4-koma System v8.5.8への台本の受け渡しに対応します。
+Story Maker v5.6.9 checks 4–8-panel scripts against Super FURU AI 4-koma System v8.8.3, including foreground placement, cast and camera continuity. Use the current default-branch ZIP below for a new Windows installation. GPT-6 Luna is the default for OpenAI long-form writing and automatic rewriting. / Story Maker v5.6.9では、前景配置・登場人物・カメラの連続性を含む4〜8コマの台本をSuper FURU AI 4-koma System v8.8.3の仕様と照合します。Windowsに新規導入するときは、下の既定ブランチのZIPを使ってください。OpenAIの長編執筆と自動改稿の既定はGPT-6 Lunaです。
 
 Story Maker v5.6.1 updates the Windows MCP dependency and keeps the v8.4.2 compatibility check running in CI. / Story Maker v5.6.1はWindows版MCPの依存パッケージを更新し、CIでv8.4.2との互換性検査を継続できるようにしました。
 
@@ -651,7 +651,8 @@ A trend-to-story planning tool that converts public Web/RSS signals into practic
 
 ### v5.6.9 (2026-12-26)
 
-- Update the Windows MCP and build dependencies and align the script compatibility check with Super FURU AI 4-koma System v8.8.3. / Windows MCPとビルド用の依存を更新し、Super FURU AI 4-koma System v8.8.3と台本の互換性検査を揃えました。
+- Update the Windows MCP dependency Hono to 4.13.26 and the development dependencies Vite to 6.4.6 and semver to 6.3.2. / Windows MCPのHonoを4.13.26、開発用依存のViteを6.4.6、semverを6.3.2に更新しました。
+- Align the manga script compatibility checks with Super FURU AI 4-koma System v8.8.3. / 台本の互換性検査をSuper FURU AI 4-koma System v8.8.3に合わせました。
 
 ### v5.6.8 (2026-12-15)
 
