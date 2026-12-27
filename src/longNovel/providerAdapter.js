@@ -17,7 +17,7 @@ export async function callLongNovelProvider({
   }
   const initialModel = provider === 'openai'
     ? DEFAULT_OPENAI_MODEL_ID
-    : GEMINI_MODELS[0]?.value || 'gemini-3.8-flash';
+    : GEMINI_MODELS[0]?.value || 'gemini-helium';
   return callGenerativeAI(apiKey, initialModel, prompt, onFallback, {
     temperature: temperature ?? (provider === 'gemini' ? 0.92 : 0.86),
     maxTokens: maxTokens || 8192,

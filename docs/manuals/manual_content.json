@@ -1,7 +1,7 @@
 {
   "app": "Story Maker",
-  "version": "5.6.9",
-  "editionDate": "2026年12月26日",
+  "version": "5.7.0",
+  "editionDate": "2026年12月27日",
   "stem": "story-maker",
   "manual": [
     {
@@ -47,7 +47,7 @@
         ],
         [
           "box",
-          "本書はStory Maker v5.6.9の操作説明です。お使いの版はアプリ画面と配布先で確認してください。"
+          "本書はStory Maker v5.7.0の操作説明です。お使いの版はアプリ画面と配布先で確認してください。"
         ],
         [
           "link",
@@ -62,7 +62,7 @@
       "blocks": [
         [
           "text",
-          "1. APIの選択とキー入力を行います。OpenAIかGeminiを使い、文章モデルを選択できます。OpenAIの既定はGPT-6 Lunaで、GPT-6.3 Astraなども選べます。Geminiは3.8 Flashから始まる候補経路を使います。"
+          "1. APIの選択とキー入力を行います。OpenAIかGeminiを使い、文章モデルを選択できます。OpenAIの既定はGPT-6 Lunaで、GPT-6.3 Astraなども選べます。GeminiはHeliumから始まる候補経路を使います。"
         ],
         [
           "text",
@@ -281,7 +281,7 @@
         ],
         [
           "text",
-          "文章は選択中のAPIを使います。OpenAIの既定はGPT-6 Luna、Geminiは3.8 Flashから始まる候補経路です。漫画用人物設定の追加生成や講評・改稿にも文章APIを使います。OpenAIの既定では、長編執筆と自動改稿にもGPT-6 Lunaを使います。"
+          "文章は選択中のAPIを使います。OpenAIの既定はGPT-6 Luna、GeminiはHeliumから始まる候補経路です。漫画用人物設定の追加生成や講評・改稿にも文章APIを使います。OpenAIの既定では、長編執筆と自動改稿にもGPT-6 Lunaを使います。"
         ],
         [
           "text",

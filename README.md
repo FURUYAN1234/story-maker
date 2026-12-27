@@ -1,12 +1,12 @@
-# Story Maker v5.6.9 / AI物語メーカー
+# Story Maker v5.7.0 / AI物語メーカー
 
-[Release notes / 更新内容](docs/releases/v5.6.9.md)
+[Release notes / 更新内容](docs/releases/v5.7.0.md)
 
 Manga scenarios with diagonal frames or inset panels use the manga v8.2.5 layout contract. Existing rectangular scenarios retain their dialogue and reading order. / 斜め枠と差し込み小コマを使う台本は漫画アプリv8.2.5の仕様です。既存の矩形台本は台詞と読順を保持します。[Compatibility / 互換性](docs/manga-compatibility.md)
 
 Manga scripts for Super FURU AI 4-koma System v8.2.7 can assign a curved or open border to a panel edge and order foreground figures from distinct panels. The brush-up compares the revised layout with the saved reading order before accepting it. Transfer the page script to STEP2 and the character material to STEP1. / 漫画アプリv8.2.7向けの台本では枠の辺に曲線・開放を指定し、別のコマから出る前景の重なり順を決められます。改稿後は保存済みのコマ順と配置を照合します。台本はSTEP2へ、人物資料はSTEP1へ渡してください。
 
-Story Maker v5.6.9 checks 4–8-panel scripts against Super FURU AI 4-koma System v8.8.3, including foreground placement, cast and camera continuity. Use the current default-branch ZIP below for a new Windows installation. GPT-6 Luna is the default for OpenAI long-form writing and automatic rewriting. / Story Maker v5.6.9では、前景配置・登場人物・カメラの連続性を含む4〜8コマの台本をSuper FURU AI 4-koma System v8.8.3の仕様と照合します。Windowsに新規導入するときは、下の既定ブランチのZIPを使ってください。OpenAIの長編執筆と自動改稿の既定はGPT-6 Lunaです。
+Story Maker v5.7.0 checks 4–8-panel scripts against Super FURU AI 4-koma System v8.8.3, including foreground placement, cast and camera continuity. Use the current default-branch ZIP below for a new Windows installation. GPT-6 Luna is the default for OpenAI long-form writing and automatic rewriting. / Story Maker v5.7.0では、前景配置・登場人物・カメラの連続性を含む4〜8コマの台本をSuper FURU AI 4-koma System v8.8.3の仕様と照合します。Windowsに新規導入するときは、下の既定ブランチのZIPを使ってください。OpenAIの長編執筆と自動改稿の既定はGPT-6 Lunaです。
 
 Story Maker v5.6.1 updates the Windows MCP dependency and keeps the v8.4.2 compatibility check running in CI. / Story Maker v5.6.1はWindows版MCPの依存パッケージを更新し、CIでv8.4.2との互換性検査を継続できるようにしました。
 
@@ -19,7 +19,7 @@ Standard input / output per million tokens: GPT-6 Luna $0.10 / $0.50, GPT-6.2 So
 **Stop AI communication / AI通信の強制切断:** Use the upper-right “緊急停止” button while waiting for thought or receiving a response. It aborts browser requests and blocks automatic continuation, retries and fallback; late responses are discarded. Standard generation restores the previous Output, and brushup keeps its source draft. Settings and the in-memory API key remain available for another run. This does not guarantee cancellation of processing or charges at the API provider. / 思考待ち・受信中は右上の「緊急停止」でブラウザーの通信と後続の自動継続・再試行・フォールバックを止め、遅延応答を破棄します。通常生成は生成前のOutputへ戻し、ブラッシュアップは元原稿を保持します。設定とメモリー内のAPIキーを保ったまま各実行ボタンから再実行できます。API提供元での処理・課金停止は保証しません。
 
 
-**Gemini model route / Geminiモデル候補**: `gemini-3.8-flash` → `gemini-3.6-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite`. Explicit stable IDs avoid the December 1, 2026 redirects; image-generation models keep their dedicated routes. / 2026年12月1日の旧モデル自動転送に依存しないよう、現行GAモデルを明示します。画像生成は専用のモデル経路を使います。
+**Gemini model route / Geminiモデル候補**: `gemini-helium` → `gemini-3.8-flash` → `gemini-3.6-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite`. Explicit stable IDs avoid the December 1, 2026 redirects; image-generation models keep their dedicated routes. / 2026年12月1日の旧モデル自動転送に依存しないよう、現行GAモデルを明示します。画像生成は専用のモデル経路を使います。
 
 > **MIT License; your outputs remain yours.** You may use, modify, redistribute and sell the app, including in paid products and services, without individual permission from FURU. Retain the copyright and MIT license notices in copies or substantial portions of the software. External API fees and third-party terms are separate. / **アプリはMITライセンス。成果物の権利は従来どおり利用者に帰属します。** アプリの利用・改変・再配布・販売、有料商品やサービスへの組み込みに、FURUへの個別許可は不要です。ソフトウェアの複製または重要な部分には著作権表示とMITの許諾表示を残してください。外部API料金と第三者の条件は別です。
 
@@ -648,6 +648,12 @@ A trend-to-story planning tool that converts public Web/RSS signals into practic
 | AI Tracer Nazori-kun / AIトレーサー なぞり君 | Replay inking and original-color fills in a browser / ブラウザーでペン入れと元色の彩色を再生 | [Web app / 公開アプリ](https://furuyan1234.github.io/ai-tracer-nazori-kun/) · [GitHub](https://github.com/FURUYAN1234/ai-tracer-nazori-kun) · [Guide / 解説](https://note.com/happy_duck780/n/n75301de9493a) |
 
 ## Release History / 変更履歴
+
+### v5.7.0 (2026-12-27)
+
+Start new Gemini text and vision tasks with Gemini Helium. Gemini 3.8 Flash remains available for existing projects. / Geminiの文章生成と画像解析の既定をGemini Heliumに変更しました。既存作品向けにGemini 3.8 Flashも選べます。
+
+[Gemini Helium Standard pricing / 標準料金](https://aistudio.google.com/docs/pricing#gemini-helium) (2026-12-27) — USD per million tokens / 100万トークンあたりの米ドル単価。Input / 入力 $1.50 · Cached input / キャッシュ入力 $0.075 · Output including thinking / 思考を含む出力 $7.50.
 
 ### v5.6.9 (2026-12-26)
 

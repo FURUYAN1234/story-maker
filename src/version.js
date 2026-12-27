@@ -1,2 +1,2 @@
-export const SYSTEM_VERSION = '5.6.9';
+export const SYSTEM_VERSION = '5.7.0';
 export const STORY_MAKER_FOOTER = `Created By AI Story Maker V${SYSTEM_VERSION}`;

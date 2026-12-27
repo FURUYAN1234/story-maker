@@ -25,7 +25,7 @@ import {callGenerativeAI, callGenerativeAIVision, callGenerativeAIMultimodal, ca
 
 const key = 'test-only';
 test('current Gemini catalog excludes December redirects and remains usable after fallback', async () => {
-  const expected = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+  const expected = ['gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
   assert.deepEqual(GEMINI_MODEL_VALUES, expected);
   const saved = globalThis.fetch, attempted = [];
   globalThis.fetch = async (url) => {
@@ -54,14 +54,14 @@ test('both Gemini clients preserve text, vision, multimodal and stream output wi
   const saved = globalThis.fetch;
   const options = {temperature:0.1,responseMimeType:'application/json',maxTokens:8192};
   const calls = [
-    () => tf(key,'gemini-3.8-flash','story',options),
-    () => nf(key,'gemini-3.8-flash','describe','aGVsbG8=','image/png',options),
-    () => af(key,'gemini-3.8-flash','describe',[{base64:'aGVsbG8=',mimeType:'image/png'}],options),
-    () => zs(key,'gemini-3.8-flash','story',()=>{},options),
-    () => callGenerativeAI(key,'gemini-3.8-flash','story',null,options),
+    () => tf(key,'gemini-helium','story',options),
+    () => nf(key,'gemini-helium','describe','aGVsbG8=','image/png',options),
+    () => af(key,'gemini-helium','describe',[{base64:'aGVsbG8=',mimeType:'image/png'}],options),
+    () => zs(key,'gemini-helium','story',()=>{},options),
+    () => callGenerativeAI(key,'gemini-helium','story',null,options),
     () => callGenerativeAIVision(key,'describe','aGVsbG8=','image/png',null,options),
     () => callGenerativeAIMultimodal(key,'describe',[{base64:'aGVsbG8=',mimeType:'image/png'}],null,options),
-    () => callGenerativeAIStream(key,'gemini-3.8-flash','story',()=>{},null,options),
+    () => callGenerativeAIStream(key,'gemini-helium','story',()=>{},null,options),
   ];
   const requests=[];
   globalThis.fetch=async (url,init) => {
@@ -85,7 +85,7 @@ test('public-mode booster and short-output rewrite do not restore deprecated Gem
   }};
   try {
     await import('../src/qualityBoost.js');
-    await window.fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse',{
+    await window.fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:streamGenerateContent?alt=sse',{
       body:JSON.stringify({contents:[{parts:[{text:'短編小説を書いてください。'}]}],generationConfig:{maxOutputTokens:12000}}),
     });
     assert.ok(requests.length>=2,'the real short-output rewrite path must execute');
