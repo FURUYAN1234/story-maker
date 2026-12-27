@@ -1,3 +1,7 @@
+## v5.7.0 — Gemini Helium (2026-12-27)
+
+Start new Gemini text and vision tasks with Gemini Helium. Gemini 3.8 Flash remains available for existing projects. / Geminiの文章生成と画像解析の既定をGemini Heliumに変更しました。既存作品向けにGemini 3.8 Flashも選べます。
+
 ## Disabled emergency stop appearance v5.5.2 — 2026-11-14
 
 - Root live5.5.1 confirmed disabled=true and manuscript preserved, but dedicated last CSS tokens deliberately painted disabled controls dark red with opacity1. Only emergency-stop disabled background/border now neutral gray. Active red, initial hidden state, fixed position and cancellation/provider code untouched.
