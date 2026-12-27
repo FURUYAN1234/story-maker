@@ -53,7 +53,7 @@ function Run-Npm([string] $AppRoot, [string[]] $Arguments) {
 function Prepare-App([string] $AppRoot, [switch] $Fresh) {
     if ($Fresh -or !(Test-Path -LiteralPath (Join-Path $AppRoot 'node_modules\vite'))) { Run-Npm $AppRoot @('ci') }
     if ($Fresh -or !(Test-Path -LiteralPath (Join-Path $AppRoot 'mcp\node_modules\@modelcontextprotocol\server'))) { Run-Npm $AppRoot @('--prefix','mcp','ci') }
-    Run-Npm $AppRoot @('run','build')
+    Run-Npm $AppRoot @('run','build:local')
 }
 
 function Install-Release($Release) {

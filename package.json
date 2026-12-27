@@ -20,6 +20,7 @@
     "release:app-preflight": "node scripts/release-preflight.mjs && npm run audit:mcp",
     "audit:mcp": "npm audit --prefix mcp --audit-level=low",
     "release:verify": "node scripts/verify-release.mjs",
+    "build:local": "npm run check:generic-rules && node scripts/check-nano-bundled-contract.mjs && vite build && npm run postbuild",
     "build": "npm run fix:generic-rules && npm run check:generic-rules && npm run check:nano-4koma-contract && vite build",
     "preview": "vite preview",
     "predeploy": "npm run release:preflight && npm run release:app-preflight && npm run build",
