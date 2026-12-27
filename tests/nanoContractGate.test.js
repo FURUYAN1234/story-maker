@@ -114,7 +114,14 @@ test('each package selects one complete reviewed snapshot and rejects files from
   const reviewed882 = targetFor('8.8.2').baseline;
   assert.equal(reviewed882.mangaVersion, '8.8.2');
   const reviewed883 = targetFor('8.8.3').baseline;
-  assert.equal(reviewed883, reviewedContract);
+  for (const version of ['9.0.0', '9.0.1']) assert.equal(targetFor(version).baseline, reviewed883);
+  const reviewed902 = targetFor('9.0.2').baseline;
+  assert.equal(reviewed902, reviewedContract);
+  const draft = 'src/lib/gemini-scenario-draft.js';
+  assert.deepEqual(checkContractSourceHashes(reviewed902.files, reviewed902), []);
+  assert.deepEqual(checkContractSourceHashes({ ...reviewed902.files, [draft]: 'changed' }, reviewed902), [
+    'Manga contract source changed: ' + draft + '. Review the diff and Story Maker compatibility before updating its baseline.',
+  ]);
   assert.equal(reviewed883.mangaVersion, '8.8.3');
   const provider = 'src/lib/scenario-provider.js';
   const panel = 'src/lib/panel-utils.js';
@@ -124,6 +131,7 @@ test('each package selects one complete reviewed snapshot and rejects files from
     [reviewed879, reviewed880, ['src/lib/manga-page-composition.js']],
     [reviewed880, reviewed882, [provider, 'src/lib/scenario-validation.js']],
     [reviewed882, reviewed883, [panel, 'src/lib/manga-page-composition.js']],
+    [reviewed883, reviewed902, [provider]],
     [reviewed877, reviewed879, [provider, panel, quality]],
   ]) {
     const sources = [...contractSourceFiles, quality];

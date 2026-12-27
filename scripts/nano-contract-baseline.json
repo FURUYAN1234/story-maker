@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
-  "mangaVersion": "8.8.3",
-  "mangaCommit": "164009383c87bfecab7e45b493f02b88ff1ec3b4",
+  "mangaVersion": "9.0.2",
+  "mangaCommit": "2f4236d88ce1f9158da6f9ddee37aebc747ad7d1",
   "reviewedWorkingTree": false,
-  "scope": "Foreground placement, local cast and camera continuity. No change to the interchange format.",
+  "scope": "Gemini free-layout draft checks and retries. Scenario grammar and Story Maker inputs are unchanged.",
   "files": {
     "docs/scenario_spec.md": "829a90d8e67ebfd0cf8ab46a59ebfe29738e33138a884b74511a6a28b9de38b4",
-    "src/lib/scenario-provider.js": "e060c0f19950240c8f56ba1da52bdd234ff726902b12c477108b824ae5240212",
+    "src/lib/scenario-provider.js": "a8694da21a8acd1e105e3ccdd6d19f315d8a793a675b0116f3b2abf0ccdb6a62",
     "src/lib/scenario-validation.js": "d9ea5c94ab9b06441e4e6da7cd6c25dd6cf877d7697d9052482606d77d32b63f",
     "src/lib/panel-utils.js": "e81d83e10b16538a69839e6734985d7a1d3a8913fa2bdb1ddd760b220f0b2b01",
     "src/lib/bubble-text.js": "709668feef8547bacea0353f9904c83e83643c81053281984e40836ec94462b2",
@@ -15,7 +15,8 @@
     "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
     "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
     "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709",
-    "src/lib/shared-image-quality.js": "136f7a774b7db618e52c9c05ab623d573ea4d61a6871f3df34b4468cfb4d369c"
+    "src/lib/shared-image-quality.js": "136f7a774b7db618e52c9c05ab623d573ea4d61a6871f3df34b4468cfb4d369c",
+    "src/lib/gemini-scenario-draft.js": "534b683a2c60d781d121357fddf32ec2d946d96d5c8731cfa54ca45c6cb2b845"
   },
   "freeLayoutPromptSha256": "c335752185e2beb19c29e91ff0c2d7ba4fcac0ca32b0bfb48c9e8abd89e17255",
   "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
@@ -23,6 +24,35 @@
     "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "0b23444f281c920c845f3d050681718addf7101cd20fc54e5f3252e077b7b34c"
   },
   "previousReleases": [
+    {
+      "schemaVersion": 2,
+      "mangaVersion": "8.8.3",
+      "mangaCommit": "164009383c87bfecab7e45b493f02b88ff1ec3b4",
+      "reviewedWorkingTree": false,
+      "scope": "Foreground placement, local cast and camera continuity. No change to the interchange format.",
+      "files": {
+        "docs/scenario_spec.md": "829a90d8e67ebfd0cf8ab46a59ebfe29738e33138a884b74511a6a28b9de38b4",
+        "src/lib/scenario-provider.js": "e060c0f19950240c8f56ba1da52bdd234ff726902b12c477108b824ae5240212",
+        "src/lib/scenario-validation.js": "d9ea5c94ab9b06441e4e6da7cd6c25dd6cf877d7697d9052482606d77d32b63f",
+        "src/lib/panel-utils.js": "e81d83e10b16538a69839e6734985d7a1d3a8913fa2bdb1ddd760b220f0b2b01",
+        "src/lib/bubble-text.js": "709668feef8547bacea0353f9904c83e83643c81053281984e40836ec94462b2",
+        "src/lib/manga-page-composition.js": "6395ffdf3aac1e73970d54ff65e673344c96190aba183c0b8212bcac85c942ff",
+        "src/lib/page-production-contract.js": "acb021b9e2c04835ba39d2182c31ebe9872302a7419916b94b1a30ec8f0c1b8c",
+        "src/lib/story-structure.js": "91e3554303cadbf950d3abafdae612bba996f74e7fc0eaed10a9a195288aa395",
+        "src/lib/ending-mode-policy.js": "0a46d176163ab0b876067df0c198e98766b66e0110214a4c9d6c47f1250f2b5a",
+        "src/lib/reference-assets.js": "6e53d2c50af0a6834954b64859406c016bdbe85e50de0286998fff71bd47d709",
+        "src/lib/shared-image-quality.js": "136f7a774b7db618e52c9c05ab623d573ea4d61a6871f3df34b4468cfb4d369c"
+      },
+      "freeLayoutPromptSha256": "c335752185e2beb19c29e91ff0c2d7ba4fcac0ca32b0bfb48c9e8abd89e17255",
+      "step2ContractSha256": "9aa5e8a5a8f27f08fbb279b9d2674ad686a57d5a7753a836bbb37b96b2b6ba15",
+      "ruleSha256": {
+        "SCENARIO_EXPRESSIVE_STAGING_CONTRACT": "0b23444f281c920c845f3d050681718addf7101cd20fc54e5f3252e077b7b34c"
+      },
+      "compatibleVersions": [
+        "9.0.0",
+        "9.0.1"
+      ]
+    },
     {
       "schemaVersion": 2,
       "mangaVersion": "8.8.0",
