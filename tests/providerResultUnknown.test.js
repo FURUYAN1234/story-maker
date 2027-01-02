@@ -12,8 +12,8 @@ import {
 import { resetSelectedOpenAIModelId } from '../src/openAiModelCatalog.js';
 import { installEditorialBrushupRuntime, runEditorialReview } from '../src/editorialBrushupRuntime.js';
 
-const OPENAI_KEY = 'sk-unit-test-secret-0000000000009999';
-const GEMINI_KEY = 'AIzaSyUnitTestSecretKey000000000009999';
+const OPENAI_KEY = 'sk-' + 'test'.repeat(9).slice(0, 33);
+const GEMINI_KEY = 'AIza' + 'test'.repeat(9).slice(0, 34);
 const IMAGE = { base64: 'iVBORw0KGgo=', mimeType: 'image/png' };
 const RAW = 'RAW_UPSTREAM_BODY_MARKER_409';
 // Exact texts returned by local-api-check session.mjs and screen/manga-bridge.js.

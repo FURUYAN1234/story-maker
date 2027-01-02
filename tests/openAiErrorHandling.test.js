@@ -25,8 +25,8 @@ import { runEditorialReview } from '../src/editorialBrushupRuntime.js';
 import { createNanoCharacterHandoff } from '../src/nanoCharacterHandoff.js';
 import { scenarioFixture } from '../scripts/fixtures/nanoScenarioFixture.mjs';
 
-const OPENAI_KEY = 'sk-unit-test-secret-0000000000009999';
-const GEMINI_KEY = 'AIzaSyUnitTestSecretKey000000000009999';
+const OPENAI_KEY = 'sk-' + 'test'.repeat(9).slice(0, 33);
+const GEMINI_KEY = 'AIza' + 'test'.repeat(9).slice(0, 34);
 const TEST_IMAGE = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
 function jsonErrorResponse(status, payload, statusText = 'Error') {

@@ -13,7 +13,7 @@ import { Hf } from '../src/consistencyAuditHelpers.js';
 import { createStandardThoughtScoreMarkup, parseStandardThoughtScores } from '../src/standardThoughtScores.js';
 import { scenarioFixture } from '../scripts/fixtures/nanoScenarioFixture.mjs';
 
-const GEMINI_KEY = 'AIzaSyUnitTestSecretKey000000000009999';
+const GEMINI_KEY = 'AIza' + 'test'.repeat(9).slice(0, 34);
 const unknown = () => Object.assign(new Error('【結果不明】409'), { code: 'PROVIDER_RESULT_UNKNOWN', terminal: true });
 const DRAFT = '彼女は改札で立ち止まり、切符を確かめた。'.repeat(80);
 const review = score => `AI総合点: ${score}点\nAI講評: 講評です。\n良い点: 場面が具体的。\n問題点: 結末が弱い。\n改稿方針: 結末を直す。\nモード契約適合: 適合`;
