@@ -1,3 +1,14 @@
+## v5.7.1 — OpenAI error handling and verification send-block (2027-01-02)
+
+- Stop on the first attempt when a local verification environment blocks outbound AI generation requests (HTTP 403 `request-not-allowed`) and instruct the user to reopen with generation permission enabled, instead of retrying multiple models or misreporting an invalid API key or quota limit.
+- Classify general OpenAI failures (regular 403, 404, 400/422, 5xx, timeout and network errors) accurately across `src/providerClients.js`, `src/openAiResponsesBeta.js`, `src/api.js` and auxiliary flows without leaking raw response bodies or secrets, while preserving actual 401/429 handling, model fallback, model selection and emergency stop.
+- Stop on the first attempt for the verification relay's sent-but-unknown 409 on every OpenAI/Gemini text, image and stream route. `src/providerStop.js` marks the stop so short-draft rewrites, chapter rebuilds, next chapters, evaluation and automatic review do not resend; received drafts stay unformatted. MCP reports `PROVIDER_RESULT_UNKNOWN`. Other 409 responses keep fallback. Screen verification remains parent-owned.
+- Treat timeouts as `PROVIDER_RESULT_UNKNOWN` in `providerClients.js`, `api.js`, `openAiResponsesBeta.js` and the `qualityBoost.js` rewrite (abort reason separates them from user stops). No model fallback follows a timeout; ordinary 429/5xx fallback is unchanged.
+- `providerStop.js` also recognises the held draft text, so a failed/cancelled brush-up or a cancelled new generation cannot turn a draft into signed output. `nanoCharacterHandoff.js` remembers failed inputs until retry or input change.
+- `standardCompletionReport.js` derives the final status from the real audit, evaluation and self-scores; random scores are gone. `consistencyAuditHelpers.js` reads JSON-object answers, so OpenAI JSON mode can now trigger the existing contradiction repair loop (up to eight repairs) that previously never ran there.
+- Skip `src/qualityBoost.js` short-draft stream rewrites on non-OK HTTP responses so failed requests do not trigger extra API calls or overwrite error payloads.
+- Preserve Super FURU AI 4-koma System v9.0.7 compatibility updates in README, compatibility docs, manual content and generated PDFs. Local candidate only; real API verification and publication remain parent-owned.
+
 ## v5.7.0 — Gemini Helium (2026-12-27)
 
 Start new Gemini text and vision tasks with Gemini Helium. Gemini 3.8 Flash remains available for existing projects. / Geminiの文章生成と画像解析の既定をGemini Heliumに変更しました。既存作品向けにGemini 3.8 Flashも選べます。

@@ -1,3 +1,4 @@
+import { clearProviderStop, getProviderStop } from './providerStop.js';
 import { captureAiOperation, getAiCommunicationState } from './aiCommunication.js';
 import {
   EDITORIAL_PASS_SCORE,
@@ -396,6 +397,7 @@ export function resetEditorialBrushupForNewGeneration({ doc, sectionElement, but
   if (statusElement) statusElement.textContent = '新しい本文の生成・AI講評を待っています...';
   const dataset = doc?.documentElement?.dataset;
   if (dataset) {
+    clearProviderStop(doc);
     delete dataset.editorialReviewResult;
     delete dataset.editorialReviewScore;
     delete dataset.editorialBrushupResult;
@@ -531,6 +533,14 @@ export function installEditorialBrushupRuntime({ doc = globalThis.document, time
     try { generationOperation.check(); } catch { awaitingGenerationReview = false; reviewStartQueued = true; return; }
     if (getAiCommunicationState().stopped) { awaitingGenerationReview = false; reviewStartQueued = true; return; }
     if (!awaitingGenerationReview || reviewStartQueued || generateButton?.disabled) return;
+    if (getProviderStop(doc)) {
+      // Do not send an automatic review after a request that must not be resent.
+      awaitingGenerationReview = false;
+      reviewStartQueued = true;
+      if (statusElement) statusElement.textContent = '送信を停止したため、自動のAI講評は実行していません。進捗ログの案内を確認してください。';
+      setReady();
+      return;
+    }
     if (output.textContent === generationInitialText || !hasText()) return;
     reviewStartQueued = true;
     reviewCurrentOutput();
@@ -540,6 +550,8 @@ export function installEditorialBrushupRuntime({ doc = globalThis.document, time
     event?.preventDefault?.();
     event?.stopImmediatePropagation?.();
     if (!hasText()) return;
+    // An interrupted draft stays marked until a rewrite is really adopted.
+    const draftStop = getProviderStop(doc)?.kind === 'draft';
     brushupRunning = true;
     const generateWasDisabled = Boolean(generateButton?.disabled);
     const settingsWasGenerating = Boolean(settingsElement?.classList?.contains?.('generating'));
@@ -613,14 +625,18 @@ export function installEditorialBrushupRuntime({ doc = globalThis.document, time
         active: true,
       });
       const reveal = prepareEditorialReveal(result.text);
-      await renderEditorialTypewriterOutput(output, reveal.bodyText, { timers });
+      const keepsDraft = draftStop && editorialTextFingerprint(result.text) === editorialTextFingerprint(source);
+      if (keepsDraft) reveal.finalText = source;
+      else await renderEditorialTypewriterOutput(output, reveal.bodyText, { timers });
+      if (!keepsDraft) clearProviderStop(doc);
       output.textContent = reveal.finalText;
       const finalCounter = output.ownerDocument?.querySelector?.('.char-counter');
       if (finalCounter) finalCounter.textContent = `${Array.from(reveal.finalText).length.toLocaleString()} 字`;
       renderEditorialReview(result.review, reviewElement, { attempts: result.attempts });
       latestReview = result.review?.valid ? result.review : null;
       latestReviewText = latestReview ? editorialTextFingerprint(reveal.finalText) : '';
-      const completionMessage = formatEditorialCompletion({ score: result.review.score, attempts: result.attempts, maxAttempts: result.maxAttempts });
+      const completionMessage = formatEditorialCompletion({ score: result.review.score, attempts: result.attempts, maxAttempts: result.maxAttempts })
+        + (keepsDraft ? '。改稿は採用されず、途中までの本文を保持しています' : '');
       statusElement && (statusElement.textContent = completionMessage);
       updateEditorialProgressSurface({
         titleElement: progressTitleElement,

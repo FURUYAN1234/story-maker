@@ -1,3 +1,4 @@
+import { PROVIDER_RESULT_UNKNOWN_SUMMARY } from './apiErrorHelpers.js';
 import { mcpAppError } from './mcp-connection.js';
 import { mangaBookFixedCounts, mangaPagePreview } from './mangaBook.js';
 
@@ -75,7 +76,7 @@ export function installMangaBookPanel({ generate, stop }) {
   }
 
   function showError(error) {
-    const messages = { API_REQUIRED: 'APIキーを入力してから開始してください。', APP_BUSY: '別のAI処理が終わってから開始してください。' };
+    const messages = { API_REQUIRED: 'APIキーを入力してから開始してください。', APP_BUSY: '別のAI処理が終わってから開始してください。', PROVIDER_RESULT_UNKNOWN: PROVIDER_RESULT_UNKNOWN_SUMMARY };
     status.textContent = error.name === 'AbortError' ? '中断しました。' : messages[error.code] ?? error.message;
     output.classList.remove('hidden');
   }

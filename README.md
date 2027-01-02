@@ -1,12 +1,12 @@
-# Story Maker v5.7.0 / AI物語メーカー
+# Story Maker v5.7.1 / AI物語メーカー
 
-[Release notes / 更新内容](docs/releases/v5.7.0.md)
+[Release notes / 更新内容](docs/releases/v5.7.1.md)
 
 Manga scenarios with diagonal frames or inset panels use the manga v8.2.5 layout contract. Existing rectangular scenarios retain their dialogue and reading order. / 斜め枠と差し込み小コマを使う台本は漫画アプリv8.2.5の仕様です。既存の矩形台本は台詞と読順を保持します。[Compatibility / 互換性](docs/manga-compatibility.md)
 
 Manga scripts for Super FURU AI 4-koma System v8.2.7 can assign a curved or open border to a panel edge and order foreground figures from distinct panels. The brush-up compares the revised layout with the saved reading order before accepting it. Transfer the page script to STEP2 and the character material to STEP1. / 漫画アプリv8.2.7向けの台本では枠の辺に曲線・開放を指定し、別のコマから出る前景の重なり順を決められます。改稿後は保存済みのコマ順と配置を照合します。台本はSTEP2へ、人物資料はSTEP1へ渡してください。
 
-Story Maker v5.7.0 checks 4–8-panel scripts against Super FURU AI 4-koma System v8.8.3, including foreground placement, cast and camera continuity. Use the current default-branch ZIP below for a new Windows installation. GPT-6 Luna is the default for OpenAI long-form writing and automatic rewriting. / Story Maker v5.7.0では、前景配置・登場人物・カメラの連続性を含む4〜8コマの台本をSuper FURU AI 4-koma System v8.8.3の仕様と照合します。Windowsに新規導入するときは、下の既定ブランチのZIPを使ってください。OpenAIの長編執筆と自動改稿の既定はGPT-6 Lunaです。
+Story Maker v5.7.1 checks 4–8-panel scripts against Super FURU AI 4-koma System v9.0.7, including foreground placement, cast and camera continuity. Use the current default-branch ZIP below for a new Windows installation. GPT-6 Luna is the default for OpenAI long-form writing and automatic rewriting. / Story Maker v5.7.1では、前景配置・登場人物・カメラの連続性を含む4〜8コマの台本をSuper FURU AI 4-koma System v9.0.7の仕様と照合します。Windowsに新規導入するときは、下の既定ブランチのZIPを使ってください。OpenAIの長編執筆と自動改稿の既定はGPT-6 Lunaです。
 
 Story Maker v5.6.1 updates the Windows MCP dependency and keeps the v8.4.2 compatibility check running in CI. / Story Maker v5.6.1はWindows版MCPの依存パッケージを更新し、CIでv8.4.2との互換性検査を継続できるようにしました。
 
@@ -649,6 +649,14 @@ A trend-to-story planning tool that converts public Web/RSS signals into practic
 
 ## Release History / 変更履歴
 
+### v5.7.1 (2027-01-02)
+
+- Stop on the first attempt when a local verification environment blocks outbound AI generation requests (HTTP 403) and instruct the user to reopen with generation permission enabled. General OpenAI failures no longer assert an unverified invalid API key or quota limit, while accurate 401/429 handling, model fallback, model selection, emergency stop, and response/secret redaction remain preserved. / ローカル検証環境によるAI生成送信拒否（HTTP 403）では複数モデルへ繰り返さず1回で停止し、生成許可を有効にした検証環境で開き直す案内を表示するようにしました。一般的なOpenAI失敗でも未確認のAPIキー無効や利用上限と断言せず、実際の401・429判定、モデルフォールバック、モデル選択、緊急停止、応答・秘密情報の保護を維持します。
+- Stop after one request when the verification relay reports an unknown result for a sent OpenAI or Gemini generation (HTTP 409), keep received text, and ask the user to check jobs and saved history before resending. Other 409 responses keep the normal fallback. Gemini errors no longer repeat raw response text, and errors or interrupted drafts are not formatted as finished work. / 検証の中継が送信済みのOpenAI・Gemini生成の結果不明（HTTP 409）を返した場合は1回で停止し、受信済みの本文を保持して、再送前にジョブと保存履歴を確認する案内を表示します。その他の409は従来どおり別モデルを試します。Geminiの応答原文は表示せず、エラー文や途中の本文を完成作品として整形しません。
+- Treat a generation timeout as an unknown result: stop once instead of sending to another model, keep received text, and show it separately from a user stop. Interrupted drafts keep their mark after a failed or cancelled brush-up and can be copied or downloaded. Failed STEP1 character settings are not resent until you press retry or change the input. / 生成の時間切れも結果不明として扱い、別モデルへ再送せず1回で停止し、受信済みの本文を保持します。利用者による中断とは分けて表示します。途中で止まった本文は、ブラッシュアップの失敗や中断の後も未完のまま保持し、コピーと保存ができます。失敗したSTEP1用の人物設定は、再作成を押すか入力を変えるまで再送しません。
+- Show a pass only when the contradiction check, the AI evaluation and the self-scores were all obtained and met. Missing scores are shown as not obtained, never filled with random numbers. Scores returned by Gemini are no longer lost with its reasoning text. Contradiction results wrapped in a JSON object are now read. / 矛盾検査・AI評価・自己採点がすべて取得でき、基準を満たした場合だけ「合格」と表示します。取得できない点数は「未取得」と表示し、乱数で補いません。Geminiが返した自己採点が思考文と一緒に消える問題も修正しました。JSONオブジェクト形式で返った矛盾検査の結果も読み取ります。
+- Skip short-draft stream rewrites on non-OK HTTP responses, and confirm 4–8-panel script handoff compatibility with Super FURU AI 4-koma System v9.0.7. / 非200応答ストリームでの短文改稿の追加通信を防ぎ、Super FURU AI 4-koma System v9.0.7との4〜8コマ台本互換性を確認しました。
+
 ### v5.7.0 (2026-12-27)
 
 Start new Gemini text and vision tasks with Gemini Helium. Gemini 3.8 Flash remains available for existing projects. / Geminiの文章生成と画像解析の既定をGemini Heliumに変更しました。既存作品向けにGemini 3.8 Flashも選べます。
@@ -1026,7 +1034,7 @@ The MCP server opens a verified local build on loopback port `45932`. Enter API 
 
 In `Launch-MCP.cmd`, choose **5) Register this app with Codex** once. It registers the Node runtime and the app path automatically. / Codexと連携する場合は、`Launch-MCP.cmd` の **5) Register this app with Codex** を選びます。ランチャーがNode.jsとアプリの場所を自動で登録します。
 
-Call `story_connection` and open its one-time URL in the same Codex chat's in-app browser. Wait for `MCP 接続済み`, then run `story_generate_manga_script` with a unique `requestId`. Read `story_job_get` until it returns a terminal state. Check the existing result before retrying an `unknown` job. / `story_connection` の一時URLを実行チャットの内蔵ブラウザーで開き、自動接続を確認します。ジョブは `story_job_get` で結果まで追跡してください。MCP接続をAI側で確立できない場合は、対象アプリの画面を示してユーザーに接続を依頼します。
+Call `story_connection` and open its one-time URL in the same Codex chat's in-app browser. Wait for `MCP 接続済み`, then run `story_generate_manga_script` with a unique `requestId`. Read `story_job_get` until it returns a terminal state. Check the existing result before retrying an `unknown` job or a failed job with `PROVIDER_RESULT_UNKNOWN`; the provider may already have processed it. / `story_connection` の一時URLを実行チャットの内蔵ブラウザーで開き、自動接続を確認します。ジョブは `story_job_get` で結果まで追跡してください。`unknown` と、`PROVIDER_RESULT_UNKNOWN` で失敗したジョブは、提供元で処理済みの可能性があるため、再実行前に結果を確認してください。MCP接続をAI側で確立できない場合は、対象アプリの画面を示してユーザーに接続を依頼します。
 
 ### Multi-page manga / 複数ページ漫画
 

@@ -1,3 +1,9 @@
+import {
+  createGeminiHttpError,
+  createOpenAiHttpError,
+  isProviderStop,
+  readProviderErrorPayload,
+} from './apiErrorHelpers.js';
 import { NANO_SCENARIO_CONTRACT, NANO_SCENARIO_OUTPUT_CHECK, NANO_SCENARIO_MARKER, getNanoScenarioIssue } from './nanoScenarioContract.js';
 // Story Maker v5.0.2 public-mode quality booster.
 // Thin runtime layer: prompt rules live in modeContracts.js.
@@ -13,6 +19,7 @@ import {
   shouldSkipQualityPrompt,
 } from './modeContracts.js';
 import { cleanOutputForPublicMode } from './outputCleanup.js';
+import { STANDARD_SCORE_ITEMS, hasStandardThoughtScores, parseStandardThoughtScores } from './standardThoughtScores.js';
 import { DEFAULT_OPENAI_MODEL_ID, openAIChatOptions } from './openAiModelCatalog.js';
 
 const OPENAI_SYSTEM_MARKER = '[SMK_OPENAI_PUBLIC_MODE_SYSTEM_V500]';
@@ -659,7 +666,7 @@ export function detectPublicRewriteIssue(mode, text, min = MODE_STRICT_MIN_CHARS
   return rewriteIssue(mode, text, min, options);
 }
 
-async function readOpenAiStreamText(response) {
+async function readOpenAiStreamText(response, onText = () => {}) {
   const reader = response.body?.getReader?.();
   if (!reader) return '';
   const decoder = new TextDecoder('utf-8');
@@ -681,6 +688,7 @@ async function readOpenAiStreamText(response) {
           try {
             const json = JSON.parse(data);
             text += json?.choices?.[0]?.delta?.content || json?.choices?.[0]?.message?.content || '';
+            onText(text);
           } catch {
             // Ignore malformed SSE fragments and keep the text collected so far.
           }
@@ -693,7 +701,7 @@ async function readOpenAiStreamText(response) {
   return text;
 }
 
-async function readGeminiStreamText(response) {
+async function readGeminiStreamText(response, onText = () => {}) {
   const reader = response.body?.getReader?.();
   if (!reader) return '';
   const decoder = new TextDecoder('utf-8');
@@ -716,6 +724,7 @@ async function readGeminiStreamText(response) {
             for (const part of parts) {
               text += part?.text || '';
             }
+            onText(text);
           } catch {
             // Ignore malformed SSE fragments and keep the text collected so far.
           }
@@ -728,13 +737,34 @@ async function readGeminiStreamText(response) {
   return text;
 }
 
-function openAiSseResponse(text, response) {
+// Separate a timeout (result unknown, keep the draft) from the user's own cancellation.
+// Returns null for an ordinary failure, which keeps the received draft as before.
+function requestStop(error, init) {
+  if (isProviderStop(error)) return error;
+  if (!init?.signal?.aborted) return null;
+  if (isProviderStop(init.signal.reason)) return init.signal.reason;
+  throw error;
+}
+
+// Erroring a stream discards queued chunks, so deliver them one read at a time first.
+function stoppedStream(chunks, error) {
+  let index = 0;
+  return new ReadableStream({
+    pull(controller) {
+      if (index < chunks.length) controller.enqueue(chunks[index++]);
+      else controller.error(error);
+    },
+  }, { highWaterMark: 0 });
+}
+
+function openAiSseResponse(text, response, stopError = null) {
   const encoder = new TextEncoder();
+  const encodeChunk = chunk => encoder.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: chunk } }] })}\n\n`);
   const chunks = String(text || '').match(/[\s\S]{1,240}/g) || [''];
-  const stream = new ReadableStream({
+  const stream = stopError ? stoppedStream(text ? chunks.map(chunk => encodeChunk(chunk)) : [], stopError) : new ReadableStream({
     start(controller) {
       for (const chunk of chunks) {
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: chunk } }] })}\n\n`));
+        controller.enqueue(encodeChunk(chunk));
       }
       controller.enqueue(encoder.encode('data: [DONE]\n\n'));
       controller.close();
@@ -749,13 +779,14 @@ function openAiSseResponse(text, response) {
   });
 }
 
-function geminiSseResponse(text, response) {
+function geminiSseResponse(text, response, stopError = null) {
   const encoder = new TextEncoder();
+  const encodeChunk = chunk => encoder.encode(`data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: chunk }] } }] })}\n\n`);
   const chunks = String(text || '').match(/[\s\S]{1,240}/g) || [''];
-  const stream = new ReadableStream({
+  const stream = stopError ? stoppedStream(text ? chunks.map(chunk => encodeChunk(chunk)) : [], stopError) : new ReadableStream({
     start(controller) {
       for (const chunk of chunks) {
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: chunk }] } }] })}\n\n`));
+        controller.enqueue(encodeChunk(chunk));
       }
       controller.close();
     },
@@ -769,10 +800,21 @@ function geminiSseResponse(text, response) {
   });
 }
 
+// The reasoning is removed from the text, but the scores the model gave this text are still shown.
+function measuredScoreThought(text) {
+  const thought = String(text || '').match(/<thought>([\s\S]*?)<\/thought>/i)?.[1];
+  const scores = parseStandardThoughtScores(thought);
+  if (!hasStandardThoughtScores(scores)) return '';
+  const lines = STANDARD_SCORE_ITEMS
+    .filter(item => scores[item.key] !== null)
+    .map(item => `${item.label}: ${scores[item.key]}`);
+  return `<thought>${lines.join('\n')}</thought>\n`;
+}
+
 function withInternalCompletionMarker(text) {
   const body = stripPrematureEnding(text).trimEnd();
   if (!body) return String(text || '');
-  return `${body}\n\n【完】`;
+  return `${measuredScoreThought(text)}${body}\n\n【完】`;
 }
 
 function continuationHeaders(init) {
@@ -827,9 +869,12 @@ async function rewriteShortOpenAiText(originalFetch, init, body, mode, draft, re
   const response = await originalFetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: continuationHeaders(init),
+    signal: init?.signal,
     body: JSON.stringify(rewriteBody),
   });
-  if (!response.ok) throw new Error(`rewrite failed: ${response.status}`);
+  if (!response.ok) {
+    throw createOpenAiHttpError(response, await readProviderErrorPayload(response));
+  }
   const json = await response.json();
   return json?.choices?.[0]?.message?.content || draft;
 }
@@ -874,15 +919,19 @@ async function rewriteShortGeminiText(originalFetch, input, init, body, mode, dr
   const response = await originalFetch(geminiRewriteUrl(url), {
     method: 'POST',
     headers: continuationHeaders(init),
+    signal: init?.signal,
     body: JSON.stringify(rewriteBody),
   });
-  if (!response.ok) throw new Error(`rewrite failed: ${response.status}`);
+  if (!response.ok) {
+    throw createGeminiHttpError(response.status, await readProviderErrorPayload(response));
+  }
   const json = await response.json();
   const parts = json?.candidates?.[0]?.content?.parts || [];
   return parts.map(part => part?.text || '').join('') || draft;
 }
 
 async function ensureOpenAiStreamLength(input, init, response, originalFetch) {
+  if (!response?.ok) return response;
   const url = typeof input === 'string' ? input : input && input.url;
   if (!/api\.openai\.com/i.test(url || '')) return response;
   const body = parseJsonBody(init?.body);
@@ -893,12 +942,19 @@ async function ensureOpenAiStreamLength(input, init, response, originalFetch) {
   const min = MODE_STRICT_MIN_CHARS[mode] || 0;
   if (!min) return response;
 
-  let text = await readOpenAiStreamText(response);
+  let text = '';
+  try {
+    text = await readOpenAiStreamText(response, received => { text = received; });
+  } catch (error) {
+    const stop = requestStop(error, init);
+    if (!stop) throw error;
+    return openAiSseResponse(text, response, stop);
+  }
   if (!text) {
     try {
       text = await rewriteShortOpenAiText(originalFetch, init, body, mode, '', '本文が空です');
-    } catch {
-      return openAiSseResponse(text, response);
+    } catch (error) {
+      return openAiSseResponse(text, response, requestStop(error, init));
     }
   }
   for (let attempt = 0; attempt < MAX_STREAM_REWRITE_ATTEMPTS;) {
@@ -908,7 +964,10 @@ async function ensureOpenAiStreamLength(input, init, response, originalFetch) {
       attempt += 1;
       document.documentElement.dataset.smkQualityRewrite = `${mode}:${issue}`;
       text = await rewriteShortOpenAiText(originalFetch, init, body, mode, text, issue);
-    } catch {
+    } catch (error) {
+      // Hand the received draft over, then report why the rewrite stopped.
+      const stop = requestStop(error, init);
+      if (stop) return openAiSseResponse(text, response, stop);
       break;
     }
   }
@@ -922,6 +981,7 @@ async function ensureOpenAiStreamLength(input, init, response, originalFetch) {
 }
 
 async function ensureGeminiStreamLength(input, init, response, originalFetch) {
+  if (!response?.ok) return response;
   const url = typeof input === 'string' ? input : input && input.url;
   if (!/generativelanguage\.googleapis\.com/i.test(url || '') || !/streamGenerateContent/i.test(url || '')) return response;
   const body = parseJsonBody(init?.body);
@@ -935,12 +995,19 @@ async function ensureGeminiStreamLength(input, init, response, originalFetch) {
   const min = MODE_STRICT_MIN_CHARS[mode] || 0;
   if (!min) return response;
 
-  let text = await readGeminiStreamText(response);
+  let text = '';
+  try {
+    text = await readGeminiStreamText(response, received => { text = received; });
+  } catch (error) {
+    const stop = requestStop(error, init);
+    if (!stop) throw error;
+    return geminiSseResponse(text, response, stop);
+  }
   if (!text) {
     try {
       text = await rewriteShortGeminiText(originalFetch, input, init, body, mode, '', '本文が空です');
-    } catch {
-      return geminiSseResponse(text, response);
+    } catch (error) {
+      return geminiSseResponse(text, response, requestStop(error, init));
     }
   }
   for (let attempt = 0; attempt < MAX_STREAM_REWRITE_ATTEMPTS;) {
@@ -950,7 +1017,10 @@ async function ensureGeminiStreamLength(input, init, response, originalFetch) {
       attempt += 1;
       document.documentElement.dataset.smkQualityRewrite = `${mode}:${issue}`;
       text = await rewriteShortGeminiText(originalFetch, input, init, body, mode, text, issue);
-    } catch {
+    } catch (error) {
+      // Hand the received draft over, then report why the rewrite stopped.
+      const stop = requestStop(error, init);
+      if (stop) return geminiSseResponse(text, response, stop);
       break;
     }
   }
@@ -1053,6 +1123,7 @@ if (typeof window !== 'undefined' && typeof window.fetch === 'function') {
   window.fetch = async (input, init) => {
     const nextInit = boostRequest(input, init || {});
     const response = await originalFetch(input, nextInit);
+    if (!response?.ok) return response;
     const openAiResponse = await ensureOpenAiStreamLength(input, nextInit, response, originalFetch);
     return ensureGeminiStreamLength(input, nextInit, openAiResponse, originalFetch);
   };

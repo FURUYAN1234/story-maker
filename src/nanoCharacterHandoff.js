@@ -1,6 +1,7 @@
 import { captureAiOperation } from './aiCommunication.js';
 import { getNanoScenarioIssue } from './nanoScenarioContract.js';
 import { stripGeneratedFooter } from './footerHelpers.js';
+import { getProviderStop } from './providerStop.js';
 
 export const NANO_CHARACTER_MARKER = '[SMK_NANO_CHARACTER_HANDOFF]';
 export const hasImportedCharacterSheet = (characters = []) => characters.some(character => character.characterSheetImported === true);
@@ -64,6 +65,8 @@ function removeUnlistedProfiles(text, source) {
 
 export function createNanoCharacterHandoff({getInput,callAi,onState}) {
   let token=0, active=null, attempted='', cached=null;
+  // A failed input is not sent again when the mode, a brush-up or the generate button changes state.
+  const failures=new Map();
   const cancel=()=>{token++;active?.abort();active=null;};
   const sync=async({retry=false}={})=>{
     const operationCallAi=captureAiOperation().bind(callAi);
@@ -77,6 +80,7 @@ export function createNanoCharacterHandoff({getInput,callAi,onState}) {
     const key=JSON.stringify([source,input.characters || []]);
     if(cached?.key===key && !retry) {cancel();attempted=key;onState({phase:'ready',text:cached.text});return;}
     if(attempted===key && !retry)return;
+    if(failures.has(key) && !retry) {cancel();attempted=key;onState({phase:'failed',text:'',error:failures.get(key)});return;}
     cancel();const mine=token;active=new AbortController();attempted=key;
     onState({phase:'running',text:''});
     try {
@@ -90,12 +94,13 @@ export function createNanoCharacterHandoff({getInput,callAi,onState}) {
           text=removeUnlistedProfiles(text, source);
           validation=validateNanoCharacterText(text,source,input.characters);
         }
-        if(validation.ok) {cached={key,text};onState({phase:'ready',text});return;}
+        if(validation.ok) {cached={key,text};failures.delete(key);onState({phase:'ready',text});return;}
         issue=validation.issue;
       }
       throw new Error(issue);
     } catch(error) {
-      if(token===mine)onState({phase:'failed',text:'',error:error?.message || String(error)});
+      const message=error?.message || String(error);
+      if(token===mine) {failures.set(key,message);onState({phase:'failed',text:'',error:message});}
     } finally {if(token===mine)active=null;}
   };
   return {sync,dispose:cancel};
@@ -112,8 +117,8 @@ export function installNanoCharacterHandoff({doc=globalThis.document,timers=glob
     const data=doc.documentElement.dataset;
     return {source:output.textContent,mode:currentMode(),
       busy:Boolean(byId('btn-generate')?.disabled || byId('settings')?.classList.contains('generating') || data.editorialBrushupResult==='running'),
-      settled:output.dataset.manualOutput==='true' || data.editorialBrushupResult==='completed'
-        || (data.editorialReviewResult==='completed' && (!byId('longify-auto-brushup-until-pass')?.checked || Number(data.editorialReviewScore)>=100)),
+      settled:getProviderStop(doc)?.kind!=='draft' && (output.dataset.manualOutput==='true' || data.editorialBrushupResult==='completed'
+        || (data.editorialReviewResult==='completed' && (!byId('longify-auto-brushup-until-pass')?.checked || Number(data.editorialReviewScore)>=100))),
       characters:[...doc.querySelectorAll('#char-list .char-card')].map(card=>({
         name:card.querySelector('.char-name-input')?.value || '',
         note:card.querySelector('.char-memo')?.value || '',
@@ -126,6 +131,7 @@ export function installNanoCharacterHandoff({doc=globalThis.document,timers=glob
     state=next;
     const manga=currentMode()==='4koma_scenario';
     const imported=hasImportedCharacterSheet(getInput().characters);
+    const interrupted=getProviderStop(doc)?.kind==='draft';
     byId('nano-handoff-options').classList.toggle('hidden',!manga);
     byId('nano-handoff-status').textContent=imported
       ? 'キャラクターシートから人物を登録済みのため、シナリオだけを出力します。漫画のSTEP1にも同じシートを読み込み、登場人物全員分の資料を用意してください。両アプリの画像が同じかは自動照合しません。'
@@ -133,11 +139,11 @@ export function installNanoCharacterHandoff({doc=globalThis.document,timers=glob
     box.classList.toggle('hidden',!manga || imported);
     byId('nano-scenario-boundary').classList.toggle('hidden',!manga);
     byId('nano-character-text').textContent=next.text;
-    byId('nano-character-status').textContent={waiting:'台本の完成後に人物設定を追加生成します。',running:'APIでSTEP1用の人物設定を生成中…',ready:'ここまでがSTEP1用です。人物設定だけをコピーして貼り付けてください。',failed:`人物設定を作成できませんでした：${next.error || ''}`}[next.phase] || '';
+    byId('nano-character-status').textContent={waiting:interrupted?'台本は途中で停止しています。「全文Copy」で受信済みの部分を保全できます。人物設定は台本の完成後に追加生成します。':'台本の完成後に人物設定を追加生成します。',running:'APIでSTEP1用の人物設定を生成中…',ready:'ここまでがSTEP1用です。人物設定だけをコピーして貼り付けてください。',failed:`人物設定を作成できませんでした：${next.error || ''}`}[next.phase] || '';
     byId('nano-copy-characters').disabled=next.phase!=='ready';
     byId('nano-retry-characters').classList.toggle('hidden',next.phase!=='failed');
     byId('nano-copy-scenario').disabled=Boolean(getNanoScenarioIssue(output.textContent));
-    byId('btn-copy').disabled=manga && !imported && next.phase!=='ready';
+    byId('btn-copy').disabled=manga && !imported && next.phase!=='ready' && !interrupted;
     box.dataset.phase=next.phase;
   };
   const controller=createNanoCharacterHandoff({getInput,callAi,onState:render});
@@ -168,7 +174,7 @@ export function installNanoCharacterHandoff({doc=globalThis.document,timers=glob
   observer.observe(byId('mode-chips'),{attributes:true,subtree:true,attributeFilter:['class']});
   if(byId('char-list'))observer.observe(byId('char-list'),{childList:true,subtree:true,attributes:true,attributeFilter:['data-character-sheet-imported']});
   observer.observe(byId('btn-generate'),{attributes:true,attributeFilter:['disabled']});
-  observer.observe(doc.documentElement,{attributes:true,attributeFilter:['data-editorial-review-result','data-editorial-brushup-result','data-editorial-review-score']});
+  observer.observe(doc.documentElement,{attributes:true,attributeFilter:['data-editorial-review-result','data-editorial-brushup-result','data-editorial-review-score','data-provider-stop']});
   schedule();
   return ()=>{controller.dispose();observer.disconnect();timers.clearTimeout(scheduled);for(const timer of copyTimers.values())timers.clearTimeout(timer);byId('nano-copy-characters').removeEventListener('click',copyCharacters);byId('nano-copy-scenario').removeEventListener('click',copyScenario);byId('nano-retry-characters').removeEventListener('click',retry);byId('btn-copy').removeEventListener('click',copyAll,{capture:true});byId('char-list')?.removeEventListener('input',schedule);};
 }

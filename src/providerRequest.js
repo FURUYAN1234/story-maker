@@ -1,3 +1,4 @@
+import { isProviderStop } from './apiErrorHelpers.js'
 // Limit authenticated fetches to documented endpoints. Never follow redirects with credentials.
 export async function providerRequest(url, options) {
   const endpoint = new URL(url)
@@ -25,6 +26,8 @@ export async function providerRequest(url, options) {
     return { ok: false, status: response.status, statusText: redact(response.statusText || ''),
       json: clean, text: async () => JSON.stringify(await clean().catch(() => ({}))) }
   } catch (error) {
+    // The caller's own timeout arrives here as the abort reason.
+    if (isProviderStop(error)) throw error
     if (error?.name === 'AbortError') throw new DOMException('Aborted', 'AbortError')
     throw new Error(redact(error?.message || 'Network error'))
   }

@@ -1,5 +1,11 @@
 import { providerRequest } from './providerRequest.js'
 import {
+  createOpenAiHttpError,
+  createProviderTimeoutError,
+  readProviderErrorPayload,
+  summarizeOpenAiErrorRecord,
+} from './apiErrorHelpers.js';
+import {
   emitOpenAIModelRouteEvent,
   getOpenAIResponsesRoute,
   getSelectedOpenAIModelId,
@@ -123,23 +129,6 @@ function extractOpenAiResponsesText(response) {
   return parts.join('');
 }
 
-async function readOpenAiError(response) {
-  const status = response?.status || 'unknown';
-  const statusText = response?.statusText || '';
-  let payload = null;
-  try {
-    payload = await response.json();
-  } catch {
-    try {
-      payload = { error: { message: await response.text() } };
-    } catch {
-      payload = null;
-    }
-  }
-  const message = payload?.error?.message || payload?.message || statusText || 'unknown error';
-  return `OpenAI Responses HTTP ${status} - ${message}`;
-}
-
 function throwIfExternalAbort(options = {}) {
   if (options.signal?.aborted) {
     throw options.signal.reason ?? new DOMException('Request cancelled', 'AbortError');
@@ -164,7 +153,7 @@ function createAbortController(options = {}) {
 
   const timeoutMs = options.timeoutMs;
   if (Number.isFinite(timeoutMs) && timeoutMs > 0) {
-    timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    timeoutId = setTimeout(() => controller.abort(createProviderTimeoutError(timeoutMs)), timeoutMs);
   }
 
   const clearRequestTimeout = () => {
@@ -196,7 +185,8 @@ async function requestOpenAiResponses(apiKey, model, prompt, options, stream, re
     // Keep the existing response-header timeout, but retain cancellation while reading the body.
     abort.clearTimeout();
     if (!response.ok) {
-      throw new Error(await readOpenAiError(response));
+      const payload = await readProviderErrorPayload(response);
+      throw createOpenAiHttpError(response, payload, { label: 'OpenAI Responses' });
     }
     const result = await readResponse(response);
     throwIfExternalAbort(options);
@@ -204,7 +194,7 @@ async function requestOpenAiResponses(apiKey, model, prompt, options, stream, re
   } catch (error) {
     throwIfExternalAbort(options);
     if (error?.name === 'AbortError') {
-      throw new Error(`Aborted: ${model} Responses beta`);
+      throw createProviderTimeoutError(options.timeoutMs);
     }
     throw error;
   } finally {
@@ -251,7 +241,13 @@ function parseOpenAiResponsesStreamEvent(event, onChunk, state = { emittedChars:
     state.eventTypes.push(data.type);
   }
   if (data.type === 'error') {
-    throw new Error(data.error?.message || data.message || 'OpenAI Responses stream error');
+    const code = String(data.error?.code || data.error?.type || '').toLowerCase();
+    const category = code === 'invalid_api_key' || code === 'authentication_error'
+      ? 'auth'
+      : code === 'insufficient_quota' || code === 'rate_limit_exceeded' || code === 'rate_limit_error'
+        ? 'quota'
+        : 'connection';
+    throw Object.assign(new Error('OpenAI Responses stream error'), { category });
   }
   if (data.type === 'response.output_text.delta' && typeof data.delta === 'string') {
     onChunk({ text: data.delta, isThought: false });
@@ -336,6 +332,10 @@ async function maybeCallOpenAiResponsesBeta(apiKey, prompt, onFallback, options 
       return { text, usedModel: `${model} (Responses beta)` };
     } catch (error) {
       throwIfExternalAbort(options);
+      if (error?.terminal) throw error;
+      if (Array.isArray(options.failureRecords)) {
+        options.failureRecords.push(summarizeOpenAiErrorRecord(error));
+      }
       console.warn(`Responses beta model ${model} failed:`, error.message);
       continue;
     }
@@ -387,6 +387,9 @@ async function maybeStreamOpenAiResponsesBeta(apiKey, prompt, onChunk, onFallbac
     } catch (error) {
       throwIfExternalAbort(options);
       if (error?.terminal) throw error;
+      if (Array.isArray(options.failureRecords)) {
+        options.failureRecords.push(summarizeOpenAiErrorRecord(error));
+      }
       console.warn(`Responses beta model ${model} ${useStreaming ? 'stream ' : ''}failed:`, error.message);
       continue;
     }

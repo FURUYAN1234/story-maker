@@ -1,4 +1,5 @@
 import { beginAiCommunication, getAiCommunicationState, stopAiCommunication } from './aiCommunication.js';
+import { PROVIDER_RESULT_UNKNOWN_CODE } from './apiErrorHelpers.js';
 import { stripGeneratedFooter } from './footerHelpers.js';
 import { connectFuruMcp, mcpAppError } from './mcp-connection.js';
 import { buildNanoFullCopy } from './nanoCharacterHandoff.js';
@@ -6,8 +7,15 @@ import { getNanoScenarioIssue } from './nanoScenarioContract.js';
 import { generateMangaBook } from './mangaBook.js';
 import { callEditorialAi } from './publicRuntime.js';
 import { installMangaBookPanel } from './mangaBookPanel.js';
+import { getProviderStop } from './providerStop.js';
 
 const byId = id => document.getElementById(id);
+// Tell an agent apart from ordinary failures: this request may already have been billed.
+const outputFailure = () => mcpAppError(
+  getProviderStop()?.code === PROVIDER_RESULT_UNKNOWN_CODE
+  || ['longify-beta-review', 'nano-character-status'].some(id => byId(id)?.textContent.includes('【結果不明】'))
+    ? PROVIDER_RESULT_UNKNOWN_CODE : 'OUTPUT_INVALID',
+);
 
 async function generateMangaScript({ brief }, signal) {
   const button = byId('btn-generate');
@@ -33,7 +41,7 @@ async function generateMangaScript({ brief }, signal) {
     if (work.stopped) throw new DOMException('Stopped', 'AbortError');
     const marks = document.documentElement.dataset;
     if (work.active || button.disabled || byId('settings').classList.contains('generating')) continue;
-    if (output.querySelector('.error-msg') || marks.editorialReviewResult === 'failed' || marks.editorialBrushupResult === 'failed') throw mcpAppError('OUTPUT_INVALID');
+    if (getProviderStop() || output.querySelector('.error-msg') || marks.editorialReviewResult === 'failed' || marks.editorialBrushupResult === 'failed') throw outputFailure();
     const editorialSettled = marks.editorialBrushupResult === 'completed'
       || (marks.editorialReviewResult === 'completed' && (!byId('longify-auto-brushup-until-pass')?.checked || Number(marks.editorialReviewScore) >= 100));
     if (!editorialSettled) continue;
@@ -41,7 +49,7 @@ async function generateMangaScript({ brief }, signal) {
     if (output.textContent === previous || getNanoScenarioIssue(scenario)) throw mcpAppError('OUTPUT_INVALID');
     const imported = document.querySelector('#char-list [data-character-sheet-imported="true"]');
     if (imported) return { scenario, characters: '', mangaInput: scenario };
-    if (handoff?.dataset.phase === 'failed') throw mcpAppError('OUTPUT_INVALID');
+    if (handoff?.dataset.phase === 'failed') throw outputFailure();
     if (handoff?.dataset.phase !== 'ready') continue;
     const characters = byId('nano-character-text').textContent.trim();
     if (!characters) throw mcpAppError('OUTPUT_INVALID');

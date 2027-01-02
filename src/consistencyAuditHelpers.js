@@ -114,7 +114,43 @@ ${r}
 ## 修正対象テキスト:
 ${e}
 
-## 修正後のテキスト（本文のみ出力）:`}function Hf(e){if(!e||!e.trim())return[];let t=e.trim();t=t.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");try{const n=JSON.parse(t);return Array.isArray(n)?n.filter(o=>o&&typeof o=="object"&&o.type&&o.description).map(o=>({type:String(o.type||""),severity:String(o.severity||"軽微"),location:String(o.location||""),description:String(o.description||"")})):[]}catch{const n=t.match(/\[[\s\S]*\]/);if(n)try{const o=JSON.parse(n[0]);if(Array.isArray(o))return o.filter(r=>r&&typeof r=="object"&&r.type&&r.description).map(r=>({type:String(r.type||""),severity:String(r.severity||"軽微"),location:String(r.location||""),description:String(r.description||"")}))}catch(o){console.warn("矛盾検査結果のパースに失敗しました:",o.message)}return[]}}function ep(e,t){if(!e||e.length===0)return"";const n=[`【矛盾検査記録（第${t}章）— 修正済み】`];return e.forEach((o,r)=>{n.push(`  ${r+1}. [${o.severity}] ${o.type}: ${o.description}`)}),n.join(`
+## 修正後のテキスト（本文のみ出力）:`}// JSON mode cannot return a bare array on every provider, so one wrapped list is accepted too.
+// null means the answer could not be read; it must not be reported as "no contradictions".
+function readAuditItems(text) {
+  const source = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  if (!source) return null;
+  let data;
+  try {
+    data = JSON.parse(source);
+  } catch {
+    const list = source.match(/\[[\s\S]*\]/);
+    try {
+      data = list ? JSON.parse(list[0]) : null;
+    } catch (error) {
+      console.warn('矛盾検査結果のパースに失敗しました:', error.message);
+      return null;
+    }
+  }
+  if (data && typeof data === 'object' && !Array.isArray(data)) {
+    const lists = Object.values(data).filter(Array.isArray);
+    data = data.type && data.description ? [data] : lists.length === 1 ? lists[0] : null;
+  }
+  if (!Array.isArray(data)) return null;
+  const items = data.filter(item => item && typeof item === 'object' && item.type && item.description);
+  return data.length && !items.length ? null : items;
+}
+
+export const isConsistencyAuditReadable = text => readAuditItems(text) !== null;
+
+function Hf(e) {
+  return (readAuditItems(e) || []).map(item => ({
+    type: String(item.type || ''),
+    severity: String(item.severity || '軽微'),
+    location: String(item.location || ''),
+    description: String(item.description || ''),
+  }));
+}
+function ep(e,t){if(!e||e.length===0)return"";const n=[`【矛盾検査記録（第${t}章）— 修正済み】`];return e.forEach((o,r)=>{n.push(`  ${r+1}. [${o.severity}] ${o.type}: ${o.description}`)}),n.join(`
 `)}function rs(e){return!e||!e.characters||e.characters.length===0?"（キャラクター設定なし — AIが自由に設定）":e.characters.map((t,n)=>{const o=[`${n+1}. ${t.name||"（名前未設定）"}`];return t.sex&&o.push(`性別: ${t.sex}`),t.role&&o.push(`役割: ${t.role}`),t.personality&&o.push(`性格: ${t.personality}`),t.note&&o.push(`詳細: ${t.note}`),o.join(" / ")}).join(`
 `)}function tp(e){if(!e)return"（設定なし）";const t=[],n=e.eraCustom||e.era,o=e.worldviewCustom||e.worldview,r=e.genreCustom||e.genre;return n&&t.push(`時代: ${n}`),o&&t.push(`世界観: ${o}`),r&&t.push(`ジャンル: ${r}`),t.length>0?t.join(`
 `):"（特定の時代・世界観設定なし）"}

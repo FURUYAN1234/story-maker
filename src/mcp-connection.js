@@ -113,7 +113,7 @@ export function connectFuruMcp({ appId, execute, stop, readiness = () => false }
     } catch (error) {
       payload = active.cancelled || error?.name === 'AbortError'
         ? { state: 'cancelled' }
-        : { state: 'failed', code: ['API_REQUIRED', 'APP_BUSY', 'OUTPUT_INVALID', 'NO_LIVE_SOURCES'].includes(error?.code) ? error.code : 'APP_OPERATION_FAILED' };
+        : { state: 'failed', code: ['API_REQUIRED', 'APP_BUSY', 'OUTPUT_INVALID', 'NO_LIVE_SOURCES', 'PROVIDER_RESULT_UNKNOWN'].includes(error?.code) ? error.code : 'APP_OPERATION_FAILED' };
     }
     if (session !== link) return;
     active.reporting = true;

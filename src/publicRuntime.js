@@ -11,6 +11,7 @@ import { installKakuyomuAssist } from './kakuyomuAssist.js';
 import { Gt } from './providerClients.js';
 import { GEMINI_MODEL_VALUES } from './data.js';
 import { editorialCallOptions, installEditorialBrushupRuntime } from './editorialBrushupRuntime.js';
+import { clearProviderStop } from './providerStop.js';
 import { installPublicOutputCleanup } from './outputCleanup.js';
 import { installNanoCharacterHandoff } from './nanoCharacterHandoff.js';
 import { installStandardTypewriterCursor } from './standardTypewriterRenderer.js';
@@ -379,6 +380,7 @@ function setManualOutput(text, sourceLabel = '外部本文') {
     alert('Outputへ入れる本文が空です。');
     return false;
   }
+  clearProviderStop();
   output.dataset.manualOutput = 'true';
   delete output.dataset.longifyOutput;
   output.className = 'output-box text-selectable';
@@ -395,6 +397,7 @@ function resetManualOutput() {
   const output = document.getElementById('output');
   const tagRow = document.getElementById('tag-row');
   if (!output) return;
+  clearProviderStop();
   delete output.dataset.manualOutput;
   delete output.dataset.longifyOutput;
   output.className = 'output-box empty text-selectable';

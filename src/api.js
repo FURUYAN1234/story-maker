@@ -3,7 +3,19 @@ import { providerRequest } from './providerRequest.js'
 // api.js — Gemini API呼び出し（フォールバック対応）
 // ============================================================
 import { GEMINI_MODELS } from './data.js';
+import {
+  buildOpenAiFailureMessage,
+  createOpenAiHttpError,
+  createGeminiHttpError,
+  createProviderTimeoutError,
+  describeGeminiDiagnosisError,
+  isAuthError as isGeminiAuthError,
+  publicGeminiDiagnosis,
+  readProviderErrorPayload,
+  summarizeOpenAiErrorRecord,
+} from './apiErrorHelpers.js';
 import { getOpenAIChatRoute, openAIChatOptions, completedOpenAIChatText } from './openAiModelCatalog.js';
+import { throwIfExternalAbort } from './openAiResponsesBeta.js';
 
 export const diagnoseConnection = async (apiKey) => {
     if (!apiKey) return "API Key not set.";
@@ -12,7 +24,7 @@ export const diagnoseConnection = async (apiKey) => {
         const data = await response.json();
 
         if (data.error) {
-            return `API Error: ${data.error.message}`;
+            return describeGeminiDiagnosisError(response.status, data);
         }
         if (!data.models) {
             return "No models returned by API.";
@@ -43,7 +55,7 @@ async function _callGemini(apiKey, model, prompt, options = {}) {
   // タイムアウトの設定 (長編・OpenAI対応のため180秒)
   const timeoutMs = options.timeoutMs || 180000;
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  const timeoutId = setTimeout(() => controller.abort(createProviderTimeoutError(timeoutMs)), timeoutMs);
 
   const requestBody = {
     contents: [{ parts: [{ text: prompt }] }],
@@ -73,15 +85,7 @@ async function _callGemini(apiKey, model, prompt, options = {}) {
     clearTimeout(timeoutId);
 
     if (!resp.ok) {
-      const et = await resp.text();
-      let errMsg = `Gemini HTTP ${resp.status}`;
-      try {
-          const errJson = JSON.parse(et);
-          if (errJson.error && errJson.error.message) errMsg += ` — ${errJson.error.message}`;
-      } catch (e) {
-          errMsg += ` — ${et.slice(0, 300)}`;
-      }
-      throw new Error(errMsg);
+      throw createGeminiHttpError(resp.status, await readProviderErrorPayload(resp));
     }
     const data = await resp.json();
 
@@ -97,11 +101,11 @@ async function _callGemini(apiKey, model, prompt, options = {}) {
       }
       return text;
     }
-    if (data.error) throw new Error(`Gemini API Error: ${data.error.message}`);
+    if (data.error) throw createGeminiHttpError(data.error.code, data, { label: 'Gemini API Error' });
     throw new Error("No response candidates (Unknown Model Refusal)");
   } catch (err) {
     if (err.name === 'AbortError') {
-      throw new Error(`Timeout: ${model} (${timeoutMs / 1000}s)`);
+      throw createProviderTimeoutError(timeoutMs);
     }
     throw err;
   } finally {
@@ -125,7 +129,7 @@ async function _callGeminiVision(apiKey, model, prompt, imageBase64, mimeType, o
   // 60秒タイムアウト（画像解析対応）
   const timeoutMs = options.timeoutMs || 180000;
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  const timeoutId = setTimeout(() => controller.abort(createProviderTimeoutError(timeoutMs)), timeoutMs);
 
   try {
     const resp = await providerRequest(url, {
@@ -153,15 +157,7 @@ async function _callGeminiVision(apiKey, model, prompt, imageBase64, mimeType, o
     clearTimeout(timeoutId);
 
     if (!resp.ok) {
-      const et = await resp.text();
-      let errMsg = `Gemini HTTP ${resp.status}`;
-      try {
-          const errJson = JSON.parse(et);
-          if (errJson.error && errJson.error.message) errMsg += ` — ${errJson.error.message}`;
-      } catch (e) {
-          errMsg += ` — ${et.slice(0, 300)}`;
-      }
-      throw new Error(errMsg);
+      throw createGeminiHttpError(resp.status, await readProviderErrorPayload(resp));
     }
     const data = await resp.json();
 
@@ -177,11 +173,11 @@ async function _callGeminiVision(apiKey, model, prompt, imageBase64, mimeType, o
       }
       return text;
     }
-    if (data.error) throw new Error(`Gemini API Error: ${data.error.message}`);
+    if (data.error) throw createGeminiHttpError(data.error.code, data, { label: 'Gemini API Error' });
     throw new Error("No response candidates (Unknown Model Refusal)");
   } catch (err) {
     if (err.name === 'AbortError') {
-      throw new Error(`Timeout: ${model} vision (${timeoutMs / 1000}s)`);
+      throw createProviderTimeoutError(timeoutMs);
     }
     throw err;
   } finally {
@@ -215,6 +211,7 @@ export async function callGenerativeAIVision(apiKey, prompt, imageBase64, mimeTy
       const text = await _callGeminiVision(apiKey, modelId, prompt, imageBase64, mimeType, options);
       return { text, usedModel: modelId };
     } catch (err) {
+      if (err?.terminal) throw err;
       const msg = err.message || '';
       console.warn(`Vision model ${modelId} failed:`, msg);
       errors.push(`${modelId}: ${msg}`);
@@ -226,7 +223,7 @@ export async function callGenerativeAIVision(apiKey, prompt, imageBase64, mimeTy
       if (lowerMsg.includes("quota") || lowerMsg.includes("429") || lowerMsg.includes("limit")) {
         isQuotaExceeded = true;
       }
-      if (lowerMsg.includes("api key") || lowerMsg.includes("403") || lowerMsg.includes("invalid")) {
+      if (isGeminiAuthError(msg)) {
         isAuthError = true;
       }
       continue;
@@ -234,7 +231,7 @@ export async function callGenerativeAIVision(apiKey, prompt, imageBase64, mimeTy
   }
 
   // --- 全モデル失敗時：アカウント診断 ---
-  const diagnosis = await diagnoseConnection(apiKey);
+  const diagnosis = publicGeminiDiagnosis(await diagnoseConnection(apiKey));
   console.error("VISION DIAGNOSIS:", diagnosis);
 
   let errorMsg = `全モデルでの画像認識に失敗: ${diagnosis}\n`;
@@ -242,7 +239,7 @@ export async function callGenerativeAIVision(apiKey, prompt, imageBase64, mimeTy
     errorMsg = "【コンテンツ制限】画像が安全フィルターによりブロックされました。別の画像をお試しください。";
   } else if (isQuotaExceeded || diagnosis.includes("Quota exceeded") || diagnosis.includes("429")) {
     errorMsg = "【API制限】使用回数の上限に達しました。しばらく時間を置いてから再試行してください。";
-  } else if (isAuthError || diagnosis.includes("API key not valid") || diagnosis.includes("403")) {
+  } else if (isAuthError || isGeminiAuthError(diagnosis)) {
     errorMsg = "【認証エラー】APIキーが無効です。正しいキーを設定してください。";
   } else {
     errorMsg += `\n[各モデルのエラー詳細]\n${errors.join('\n')}`;
@@ -280,6 +277,7 @@ export async function callGenerativeAI(apiKey, initialModel, prompt, onFallback,
           const text = await _callGemini(apiKey, modelId, prompt, options);
           return { text, usedModel: modelId };
       } catch (err) {
+          if (err?.terminal) throw err;
           const msg = err.message || '';
           console.warn(`Model ${modelId} failed:`, msg);
           errors.push(`${modelId}: ${msg}`);
@@ -291,7 +289,7 @@ export async function callGenerativeAI(apiKey, initialModel, prompt, onFallback,
           if (lowerMsg.includes("quota") || lowerMsg.includes("429") || lowerMsg.includes("limit")) {
             isQuotaExceeded = true;
           }
-          if (lowerMsg.includes("api key") || lowerMsg.includes("403") || lowerMsg.includes("invalid")) {
+          if (isGeminiAuthError(msg)) {
             isAuthError = true;
           }
           continue;
@@ -300,7 +298,7 @@ export async function callGenerativeAI(apiKey, initialModel, prompt, onFallback,
 
   // --- ALL MODELS FAILED: RUN DIAGNOSIS ---
   console.log("All models failed. Running diagnosis...");
-  const diagnosis = await diagnoseConnection(apiKey);
+  const diagnosis = publicGeminiDiagnosis(await diagnoseConnection(apiKey));
   console.error("DIAGNOSIS RESULT:", diagnosis);
 
   let errorMsg = `全モデル接続失敗: ${diagnosis}\n`;
@@ -308,7 +306,7 @@ export async function callGenerativeAI(apiKey, initialModel, prompt, onFallback,
       errorMsg = "【コンテンツ制限】安全フィルターによりブロックされました。言い回しを変更してください。";
   } else if (isQuotaExceeded || diagnosis.includes("Quota exceeded") || diagnosis.includes("429")) {
       errorMsg = "【API制限】割り当てられた使用回数の上限に達しました。(429 Quota Exceeded)\nしばらく時間を置いてから再試行するか、課金プランを確認してください。";
-  } else if (isAuthError || diagnosis.includes("API Error: API key not valid") || diagnosis.includes("403")) {
+  } else if (isAuthError || isGeminiAuthError(diagnosis)) {
       errorMsg = "【認証エラー】APIキーが無効です。正しいキーを設定してください。";
   } else if (diagnosis.includes("404")) {
       errorMsg = "【モデル未検出】使用可能なモデルが見つかりませんでした。APIキーが古いか、モデルが廃止されています。";
@@ -324,9 +322,12 @@ export async function callGenerativeAI(apiKey, initialModel, prompt, onFallback,
 // ============================================================
 
 async function _callOpenAI(apiKey, prompt, onFallback, options = {}) {
+  throwIfExternalAbort(options);
   const OPENAI_TEXT_MODELS = getOpenAIChatRoute();
+  const failures = [];
   for (const modelId of OPENAI_TEXT_MODELS) {
     try {
+      throwIfExternalAbort(options);
       if (modelId !== OPENAI_TEXT_MODELS[0] && onFallback) onFallback(modelId);
       const resp = await providerRequest("https://api.openai.com/v1/chat/completions", {
         method: "POST",
@@ -334,6 +335,7 @@ async function _callOpenAI(apiKey, prompt, onFallback, options = {}) {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${apiKey}`
         },
+        signal: options.signal,
         body: JSON.stringify({
           model: modelId,
           messages: [{ role: "user", content: prompt }],
@@ -343,30 +345,36 @@ async function _callOpenAI(apiKey, prompt, onFallback, options = {}) {
       });
 
       if (!resp.ok) {
-        const errData = await resp.json().catch(() => ({}));
-        throw new Error(`OpenAI HTTP ${resp.status} - ${errData.error?.message || resp.statusText}`);
+        const errData = await readProviderErrorPayload(resp);
+        throw createOpenAiHttpError(resp, errData, { label: 'OpenAI' });
       }
 
       const data = await resp.json();
+      throwIfExternalAbort(options);
       const text = completedOpenAIChatText(data);
 
       return { text, usedModel: modelId };
     } catch (err) {
-      if (err.terminal) throw err;
+      throwIfExternalAbort(options);
+      if (err?.terminal) throw err;
+      failures.push(summarizeOpenAiErrorRecord(err));
       console.warn(`Model ${modelId} failed:`, err.message);
       continue;
     }
   }
 
-  throw new Error("全モデル接続失敗: OpenAI API Keyが無効か、使用回数の上限（Quota Exceeded）に達しています。");
+  throw new Error(buildOpenAiFailureMessage(failures, { vision: false }));
 }
 
 async function _callOpenAIVision(apiKey, prompt, imageBase64, mimeType, onFallback, options = {}) {
+  throwIfExternalAbort(options);
   const OPENAI_VISION_MODELS = getOpenAIChatRoute();
   const imageUrl = `data:${mimeType};base64,${imageBase64}`;
+  const failures = [];
   
   for (const modelId of OPENAI_VISION_MODELS) {
     try {
+      throwIfExternalAbort(options);
       if (modelId !== OPENAI_VISION_MODELS[0] && onFallback) onFallback(modelId);
       const resp = await providerRequest("https://api.openai.com/v1/chat/completions", {
         method: "POST",
@@ -374,6 +382,7 @@ async function _callOpenAIVision(apiKey, prompt, imageBase64, mimeType, onFallba
           "Content-Type": "application/json",
           "Authorization": `Bearer ${apiKey}`
         },
+        signal: options.signal,
         body: JSON.stringify({
           model: modelId,
           messages: [
@@ -391,22 +400,25 @@ async function _callOpenAIVision(apiKey, prompt, imageBase64, mimeType, onFallba
       });
 
       if (!resp.ok) {
-        const errData = await resp.json().catch(() => ({}));
-        throw new Error(`OpenAI HTTP ${resp.status} - ${errData.error?.message || resp.statusText}`);
+        const errData = await readProviderErrorPayload(resp);
+        throw createOpenAiHttpError(resp, errData, { label: 'OpenAI' });
       }
 
       const data = await resp.json();
+      throwIfExternalAbort(options);
       const text = completedOpenAIChatText(data);
 
       return { text, usedModel: modelId };
     } catch (err) {
-      if (err.terminal) throw err;
+      throwIfExternalAbort(options);
+      if (err?.terminal) throw err;
+      failures.push(summarizeOpenAiErrorRecord(err));
       console.warn(`Vision Model ${modelId} failed:`, err.message);
       continue;
     }
   }
 
-  throw new Error("全モデルでの画像認識に失敗: OpenAI API Keyが無効か、使用回数の上限に達しています。");
+  throw new Error(buildOpenAiFailureMessage(failures, { vision: true }));
 }
 
 /**
@@ -427,7 +439,7 @@ async function _callGeminiMultimodal(apiKey, model, prompt, images, options = {}
   // 60秒タイムアウト（複数画像解析対応）
   const timeoutMs = options.timeoutMs || 180000;
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  const timeoutId = setTimeout(() => controller.abort(createProviderTimeoutError(timeoutMs)), timeoutMs);
 
   try {
     const resp = await providerRequest(url, {
@@ -450,15 +462,7 @@ async function _callGeminiMultimodal(apiKey, model, prompt, images, options = {}
     clearTimeout(timeoutId);
 
     if (!resp.ok) {
-      const et = await resp.text();
-      let errMsg = `Gemini HTTP ${resp.status}`;
-      try {
-          const errJson = JSON.parse(et);
-          if (errJson.error && errJson.error.message) errMsg += ` — ${errJson.error.message}`;
-      } catch (e) {
-          errMsg += ` — ${et.slice(0, 300)}`;
-      }
-      throw new Error(errMsg);
+      throw createGeminiHttpError(resp.status, await readProviderErrorPayload(resp));
     }
     const data = await resp.json();
 
@@ -474,11 +478,11 @@ async function _callGeminiMultimodal(apiKey, model, prompt, images, options = {}
       }
       return text;
     }
-    if (data.error) throw new Error(`Gemini API Error: ${data.error.message}`);
+    if (data.error) throw createGeminiHttpError(data.error.code, data, { label: 'Gemini API Error' });
     throw new Error("No response candidates (Unknown Model Refusal)");
   } catch (err) {
     if (err.name === 'AbortError') {
-      throw new Error(`Timeout: ${model} multimodal (${timeoutMs / 1000}s)`);
+      throw createProviderTimeoutError(timeoutMs);
     }
     throw err;
   } finally {
@@ -490,9 +494,12 @@ async function _callGeminiMultimodal(apiKey, model, prompt, images, options = {}
  * OpenAI マルチモーダルAPI呼び出し（複数画像対応・単一モデル）
  */
 async function _callOpenAIMultimodal(apiKey, prompt, images, onFallback, options = {}) {
+  throwIfExternalAbort(options);
   const OPENAI_VISION_MODELS = getOpenAIChatRoute();
+  const failures = [];
   for (const modelId of OPENAI_VISION_MODELS) {
     try {
+      throwIfExternalAbort(options);
       if (modelId !== OPENAI_VISION_MODELS[0] && onFallback) onFallback(modelId);
       
       const content = [{ type: "text", text: prompt }];
@@ -509,6 +516,7 @@ async function _callOpenAIMultimodal(apiKey, prompt, images, onFallback, options
           "Content-Type": "application/json",
           "Authorization": `Bearer ${apiKey}`
         },
+        signal: options.signal,
         body: JSON.stringify({
           model: modelId,
           messages: [{ role: "user", content }],
@@ -518,22 +526,25 @@ async function _callOpenAIMultimodal(apiKey, prompt, images, onFallback, options
       });
 
       if (!resp.ok) {
-        const errData = await resp.json().catch(() => ({}));
-        throw new Error(`OpenAI HTTP ${resp.status} - ${errData.error?.message || resp.statusText}`);
+        const errData = await readProviderErrorPayload(resp);
+        throw createOpenAiHttpError(resp, errData, { label: 'OpenAI' });
       }
 
       const data = await resp.json();
+      throwIfExternalAbort(options);
       const text = completedOpenAIChatText(data);
 
       return { text, usedModel: modelId };
     } catch (err) {
-      if (err.terminal) throw err;
+      throwIfExternalAbort(options);
+      if (err?.terminal) throw err;
+      failures.push(summarizeOpenAiErrorRecord(err));
       console.warn(`Vision Model ${modelId} failed:`, err.message);
       continue;
     }
   }
 
-  throw new Error("全モデルでの画像認識に失敗: OpenAI API Keyが無効か、使用回数の上限に達しています。");
+  throw new Error(buildOpenAiFailureMessage(failures, { vision: true }));
 }
 
 /**
@@ -557,6 +568,7 @@ export async function callGenerativeAIMultimodal(apiKey, prompt, images, onFallb
       const text = await _callGeminiMultimodal(apiKey, modelId, prompt, images, options);
       return { text, usedModel: modelId };
     } catch (err) {
+      if (err?.terminal) throw err;
       const msg = err.message || '';
       console.warn(`Vision model ${modelId} failed:`, msg);
       errors.push(`${modelId}: ${msg}`);
@@ -568,7 +580,7 @@ export async function callGenerativeAIMultimodal(apiKey, prompt, images, onFallb
       if (lowerMsg.includes("quota") || lowerMsg.includes("429") || lowerMsg.includes("limit")) {
         isQuotaExceeded = true;
       }
-      if (lowerMsg.includes("api key") || lowerMsg.includes("403") || lowerMsg.includes("invalid")) {
+      if (isGeminiAuthError(msg)) {
         isAuthError = true;
       }
       continue;
@@ -576,7 +588,7 @@ export async function callGenerativeAIMultimodal(apiKey, prompt, images, onFallb
   }
 
   // --- 全モデル失敗時：アカウント診断 ---
-  const diagnosis = await diagnoseConnection(apiKey);
+  const diagnosis = publicGeminiDiagnosis(await diagnoseConnection(apiKey));
   console.error("VISION DIAGNOSIS:", diagnosis);
 
   let errorMsg = `全モデルでの画像認識に失敗: ${diagnosis}\n`;
@@ -584,7 +596,7 @@ export async function callGenerativeAIMultimodal(apiKey, prompt, images, onFallb
     errorMsg = "【コンテンツ制限】画像が安全フィルターによりブロックされました。別の画像をお試しください。";
   } else if (isQuotaExceeded || diagnosis.includes("Quota exceeded") || diagnosis.includes("429")) {
     errorMsg = "【API制限】使用回数の上限に達しました。しばらく時間を置いてから再試行してください。";
-  } else if (isAuthError || diagnosis.includes("API key not valid") || diagnosis.includes("403")) {
+  } else if (isAuthError || isGeminiAuthError(diagnosis)) {
     errorMsg = "【認証エラー】APIキーが無効です。正しいキーを設定してください。";
   } else {
     errorMsg += `\n[各モデルのエラー詳細]\n${errors.join('\n')}`;
@@ -597,17 +609,19 @@ export async function callGenerativeAIMultimodal(apiKey, prompt, images, onFallb
  * OpenAI APIストリーミング呼び出し
  */
 async function _callOpenAIStream(apiKey, prompt, onChunk, onFallback, options = {}) {
+  throwIfExternalAbort(options);
   const OPENAI_TEXT_MODELS = getOpenAIChatRoute();
+  const failures = [];
   for (const modelId of OPENAI_TEXT_MODELS) {
+    const controller = new AbortController();
+    let onAbort = null;
+    if (options.signal) {
+      onAbort = () => controller.abort();
+      options.signal.addEventListener('abort', onAbort);
+    }
     try {
+      throwIfExternalAbort(options);
       if (modelId !== OPENAI_TEXT_MODELS[0] && onFallback) onFallback(modelId);
-      
-      const controller = new AbortController();
-      let onAbort = null;
-      if (options.signal) {
-        onAbort = () => controller.abort();
-        options.signal.addEventListener('abort', onAbort);
-      }
       
       const resp = await providerRequest("https://api.openai.com/v1/chat/completions", {
         method: "POST",
@@ -626,8 +640,8 @@ async function _callOpenAIStream(apiKey, prompt, onChunk, onFallback, options = 
       });
 
       if (!resp.ok) {
-        const errData = await resp.json().catch(() => ({}));
-        throw new Error(`OpenAI HTTP ${resp.status} - ${errData.error?.message || resp.statusText}`);
+        const errData = await readProviderErrorPayload(resp);
+        throw createOpenAiHttpError(resp, errData, { label: 'OpenAI' });
       }
 
       const reader = resp.body.getReader();
@@ -637,6 +651,7 @@ async function _callOpenAIStream(apiKey, prompt, onChunk, onFallback, options = 
       try {
         while (true) {
           const { done, value } = await reader.read();
+          throwIfExternalAbort(options);
           if (done) break;
           buffer += decoder.decode(value, { stream: true });
           
@@ -663,21 +678,25 @@ async function _callOpenAIStream(apiKey, prompt, onChunk, onFallback, options = 
         }
       } finally {
         reader.releaseLock();
-        if (options.signal && onAbort) {
-          options.signal.removeEventListener('abort', onAbort);
-        }
       }
 
       return { usedModel: modelId };
     } catch (err) {
+      throwIfExternalAbort(options);
+      if (err?.terminal) throw err;
       if (err.name === 'AbortError') {
         throw new Error(`Aborted: ${modelId} stream`);
       }
+      failures.push(summarizeOpenAiErrorRecord(err));
       console.warn(`Model ${modelId} stream failed:`, err.message);
       continue;
+    } finally {
+      if (options.signal && onAbort) {
+        options.signal.removeEventListener('abort', onAbort);
+      }
     }
   }
-  throw new Error("全モデル接続失敗: OpenAI API Keyが無効か、使用回数の上限に達しています。");
+  throw new Error(buildOpenAiFailureMessage(failures, { vision: false }));
 }
 
 /**
@@ -698,7 +717,7 @@ async function _callGeminiStream(apiKey, model, prompt, onChunk, options = {}) {
   // 25秒タイムアウト設定（データ無受信でタイムアウト）
   const timeoutMs = options.timeoutMs || 180000;
   const controller = new AbortController();
-  let timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  let timeoutId = setTimeout(() => controller.abort(createProviderTimeoutError(timeoutMs)), timeoutMs);
   
   let onAbort = null;
   if (options.signal) {
@@ -733,15 +752,7 @@ async function _callGeminiStream(apiKey, model, prompt, onChunk, options = {}) {
 
     if (!resp.ok) {
       clearTimeout(timeoutId);
-      const et = await resp.text();
-      let errMsg = `Gemini HTTP ${resp.status}`;
-      try {
-          const errJson = JSON.parse(et);
-          if (errJson.error && errJson.error.message) errMsg += ` — ${errJson.error.message}`;
-      } catch (e) {
-          errMsg += ` — ${et.slice(0, 300)}`;
-      }
-      throw new Error(errMsg);
+      throw createGeminiHttpError(resp.status, await readProviderErrorPayload(resp));
     }
 
     const reader = resp.body.getReader();
@@ -751,7 +762,7 @@ async function _callGeminiStream(apiKey, model, prompt, onChunk, options = {}) {
     try {
       while (true) {
         clearTimeout(timeoutId);
-        timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+        timeoutId = setTimeout(() => controller.abort(createProviderTimeoutError(timeoutMs)), timeoutMs);
 
         const { done, value } = await reader.read();
         if (done) break;
@@ -786,8 +797,9 @@ async function _callGeminiStream(apiKey, model, prompt, onChunk, options = {}) {
       reader.releaseLock();
     }
   } catch (err) {
+    throwIfExternalAbort(options);
     if (err.name === 'AbortError') {
-      throw new Error(`Aborted: ${model} stream (${timeoutMs / 1000}s timeout or user abort)`);
+      throw createProviderTimeoutError(timeoutMs);
     }
     throw err;
   } finally {
@@ -825,6 +837,7 @@ export async function callGenerativeAIStream(apiKey, initialModel, prompt, onChu
           await _callGeminiStream(apiKey, modelId, prompt, onChunk, options);
           return { usedModel: modelId };
       } catch (err) {
+          if (err?.terminal) throw err;
           const msg = err.message || '';
           console.warn(`Model ${modelId} stream failed:`, msg);
           errors.push(`${modelId}: ${msg}`);
@@ -836,7 +849,7 @@ export async function callGenerativeAIStream(apiKey, initialModel, prompt, onChu
           if (lowerMsg.includes("quota") || lowerMsg.includes("429") || lowerMsg.includes("limit")) {
             isQuotaExceeded = true;
           }
-          if (lowerMsg.includes("api key") || lowerMsg.includes("403") || lowerMsg.includes("invalid")) {
+          if (isGeminiAuthError(msg)) {
             isAuthError = true;
           }
           
@@ -846,6 +859,7 @@ export async function callGenerativeAIStream(apiKey, initialModel, prompt, onChu
               await _callGeminiStream(apiKey, modelId, prompt, onChunk, { ...options, disableThinkingConfig: true });
               return { usedModel: modelId };
             } catch (retryErr) {
+              if (retryErr?.terminal) throw retryErr;
               console.warn(`Model ${modelId} stream retry failed:`, retryErr.message);
               errors.push(`${modelId} (retry): ${retryErr.message}`);
             }
@@ -856,7 +870,7 @@ export async function callGenerativeAIStream(apiKey, initialModel, prompt, onChu
 
   // --- ALL MODELS FAILED: RUN DIAGNOSIS ---
   console.log("All models failed. Running diagnosis...");
-  const diagnosis = await diagnoseConnection(apiKey);
+  const diagnosis = publicGeminiDiagnosis(await diagnoseConnection(apiKey));
   console.error("DIAGNOSIS RESULT:", diagnosis);
 
   let errorMsg = `全モデル接続失敗: ${diagnosis}\n`;
@@ -864,7 +878,7 @@ export async function callGenerativeAIStream(apiKey, initialModel, prompt, onChu
       errorMsg = "【コンテンツ制限】安全フィルターによりブロックされました。言い回しを変更してください。";
   } else if (isQuotaExceeded || diagnosis.includes("Quota exceeded") || diagnosis.includes("429")) {
       errorMsg = "【API制限】割り当てられた使用回数の上限に達しました。(429 Quota Exceeded)\nしばらく時間を置いてから再試行するか、課金プランを確認してください。";
-  } else if (isAuthError || diagnosis.includes("API Error: API key not valid") || diagnosis.includes("403")) {
+  } else if (isAuthError || isGeminiAuthError(diagnosis)) {
       errorMsg = "【認証エラー】APIキーが無効です。正しいキーを設定してください。";
   } else if (diagnosis.includes("404")) {
       errorMsg = "【モデル未検出】使用可能なモデルが見つかりませんでした。APIキーが古いか、モデルが廃止されています。";

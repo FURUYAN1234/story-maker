@@ -362,3 +362,46 @@ try {
 }
 
 console.log('outputCleanup tests passed');
+
+// The live cleanup must leave failures alone and still finish ordinary manuscripts.
+{
+  const saved = Object.fromEntries(['document', 'MutationObserver', 'setInterval'].map(key => [key, globalThis[key]]));
+  const makeOutput = ({ text, error = false, classes = [] }) => ({
+    textContent: text, dataset: {}, classList: { contains: name => classes.includes(name) },
+    querySelector: selector => (error && selector === '.error-msg' ? {} : null),
+  });
+  const run = async (options, dataset = {}) => {
+    const output = makeOutput(options);
+    let apply;
+    globalThis.setInterval = callback => { apply = callback; return 0; };
+    globalThis.MutationObserver = class { observe() {} };
+    globalThis.document = {
+      documentElement: { dataset },
+      getElementById: id => (id === 'output' ? output : null),
+      querySelector: selector => (selector === '#mode-chips button.active' ? { dataset: { v: 'short_short' }, textContent: 'ショートショート' } : null),
+    };
+    const { installPublicOutputCleanup } = await import('../src/outputCleanup.js');
+    installPublicOutputCleanup();
+    apply();
+    return output.textContent;
+  };
+  try {
+    const longError = `エラー: 【モデル/リクエストエラー】${'送信形式を確認してください。'.repeat(120)}`;
+    assert.equal(await run({ text: longError, error: true, classes: ['empty'] }), longError);
+    assert.equal(await run({ text: longError, error: true }), longError);
+    assert.equal(await run({ text: longError, classes: ['empty'] }), longError);
+
+    const story = `${'彼女は駅の改札で立ち止まり、古い切符を指先で確かめた。'.repeat(60)}\n\n最後の電車は静かに出ていった。`;
+    const formatted = await run({ text: story });
+    assert.match(formatted, footerPattern);
+    assert.ok(formatted.includes('最後の電車は静かに出ていった。'));
+
+    assert.equal(await run({ text: story }, { providerStop: 'draft' }), story, 'an interrupted draft is not signed as finished');
+    assert.match(await run({ text: story }, { providerStop: 'followup' }), footerPattern);
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete globalThis[key];
+      else globalThis[key] = value;
+    }
+  }
+}

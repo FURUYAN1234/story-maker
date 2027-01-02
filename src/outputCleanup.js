@@ -7,6 +7,7 @@ import {
   detectModeFromText,
 } from './modeContracts.js';
 import { STORY_MAKER_FOOTER } from './version.js';
+import { getProviderStop } from './providerStop.js';
 import { isNanoScenarioComplete } from './nanoScenarioContract.js';
 import { normalizeGeneratedPageComposition } from './vendor/nanoMangaPageComposition.js';
 
@@ -998,6 +999,10 @@ export function installPublicOutputCleanup() {
     if (applying) return;
     if (isGenerationInProgress(output)) return;
     if (output?.dataset?.manualOutput === 'true') return;
+    // A failed request displays a diagnostic, never a draft to format or sign.
+    if (output.querySelector?.('.error-msg') || output.classList?.contains('empty')) return;
+    // An interrupted draft stays exactly as received.
+    if (getProviderStop()?.kind === 'draft') return;
     const mode = currentMode();
     if (!PUBLIC_MODE_VALUES.includes(mode)) return;
     const text = output.innerText || output.textContent || '';

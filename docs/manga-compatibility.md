@@ -1,6 +1,8 @@
 # Manga compatibility / 漫画アプリ互換性
 
-Story Maker v5.7.0 checks the 4–8-panel script handoff against Super FURU AI 4-koma System v8.8.3, including foreground placement, local cast and camera continuity. / Story Maker v5.7.0では、前景配置・コマごとの登場人物・カメラの連続性を含む4〜8コマ台本を、Super FURU AI 4-koma System v8.8.3の仕様と照合します。
+Story Maker v5.7.1 checks the 4–8-panel script handoff against Super FURU AI 4-koma System v9.0.7, including foreground placement, local cast and camera continuity. / Story Maker v5.7.1では、前景配置・コマごとの登場人物・カメラの連続性を含む4〜8コマ台本を、Super FURU AI 4-koma System v9.0.7の仕様と照合します。
+
+The reference snapshot is v9.0.2. The v9.0.7 parser passed all 64 compatibility cases. / 検査基準に使うソースはv9.0.2です。v9.0.7の台本読み込み処理で64件の互換性検査に合格しました。
 
 Manga scripts for Super FURU AI 4-koma System v8.2.7 can assign a curved or open border to a panel edge and order foreground figures from distinct panels. The brush-up compares the revised layout with the saved reading order before accepting it. Transfer the page script to STEP2 and the character material to STEP1. / 漫画アプリv8.2.7向けの台本では枠の辺に曲線・開放を指定し、別のコマから出る前景の重なり順を決められます。改稿後は保存済みのコマ順と配置を照合します。台本はSTEP2へ、人物資料はSTEP1へ渡してください。
 

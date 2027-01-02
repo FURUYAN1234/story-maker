@@ -114,7 +114,7 @@ test('Responses stream: cancellation after headers stops body reading and fallba
 });
 
 for (const route of [routes[0], routes[2]]) {
-  test(`${route.name}: request timeout retains the existing model fallback`, async t => {
+  test(`${route.name}: request timeout stops without sending to another model`, async t => {
     let requests = 0;
     const controller = new AbortController();
     t.mock.method(globalThis, 'fetch', async (url, init) => {
@@ -124,10 +124,9 @@ for (const route of [routes[0], routes[2]]) {
         init.signal.addEventListener('abort', () => reject(abortError()), { once: true });
       });
     });
-    const result = await call(route, { signal: controller.signal, timeoutMs: 5 });
-    assert.equal(result.text, 'accepted text');
+    await assert.rejects(call(route, { signal: controller.signal, timeoutMs: 5 }), { code: 'PROVIDER_RESULT_UNKNOWN', category: 'timeout' });
     assert.equal(controller.signal.aborted, false);
-    assert.equal(requests, 2);
+    assert.equal(requests, 1);
   });
 }
 
@@ -166,7 +165,7 @@ for (const route of [routes[1], routes[2]]) {
   });
 }
 
-test('Gemini stream: request timeout retains the existing model fallback', async t => {
+test('Gemini stream: request timeout stops without sending to another model', async t => {
   let requests = 0;
   const chunks = [];
   const controller = new AbortController();
@@ -180,10 +179,10 @@ test('Gemini stream: request timeout retains the existing model fallback', async
       init.signal.addEventListener('abort', () => reject(abortError()), { once: true });
     });
   });
-  await yt(geminiKey, 'gemini-primary', 'prompt', chunk => chunks.push(chunk.text), null, {
+  await assert.rejects(yt(geminiKey, 'gemini-primary', 'prompt', chunk => chunks.push(chunk.text), null, {
     signal: controller.signal, timeoutMs: 5,
-  });
-  assert.deepEqual(chunks, ['accepted text']);
+  }), { code: 'PROVIDER_RESULT_UNKNOWN', category: 'timeout' });
+  assert.deepEqual(chunks, []);
   assert.equal(controller.signal.aborted, false);
-  assert.equal(requests, 2);
+  assert.equal(requests, 1);
 });
